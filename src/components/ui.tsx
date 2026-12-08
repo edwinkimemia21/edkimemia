@@ -68,11 +68,13 @@ export function PageHero({
   title,
   description,
   crumbs = [],
+  bg = "/og-cover.svg",
 }: {
   eyebrow: string;
   title: string;
   description?: string;
   crumbs?: { label: string; href?: string }[];
+  bg?: string;
 }) {
   return (
     <section className="relative overflow-hidden bg-navy-900 text-white">
@@ -80,7 +82,7 @@ export function PageHero({
       <div className="absolute inset-0" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/og-cover.svg"
+          src={bg}
           alt=""
           className="h-full w-full object-cover opacity-40"
           loading="eager"

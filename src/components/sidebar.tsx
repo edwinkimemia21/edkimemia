@@ -47,7 +47,7 @@ export function BookshelfMini({ books }: { books: Book[] }) {
       <ul className="mt-4 space-y-4">
         {list.map((b) => (
           <li key={b.id}>
-            <Link href="/books" className="group flex gap-3">
+            <Link href={`/books/${b.id}`} className="group flex gap-3">
               {b.coverImage ? (
                 <span className="block w-14 shrink-0 overflow-hidden rounded-lg ring-1 ring-navy/10">
                   <Image
@@ -73,7 +73,7 @@ export function BookshelfMini({ books }: { books: Book[] }) {
         ))}
       </ul>
       <Link href="/books" className="mt-4 inline-block rounded-full bg-navy px-5 py-2.5 text-xs font-bold text-white hover:bg-navy-700">
-        Shop books with M-Pesa →
+        View the full shelf →
       </Link>
     </section>
   );

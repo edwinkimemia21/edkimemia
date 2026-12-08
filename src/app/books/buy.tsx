@@ -10,7 +10,7 @@ export interface BuyableBook {
   deliveryFee: number;
 }
 
-export default function BuyBook({ book }: { book: BuyableBook }) {
+export default function BuyBook({ book, inline = false }: { book: BuyableBook; inline?: boolean }) {
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<"soft" | "hard">("soft");
   const [phone, setPhone] = useState("");
@@ -41,6 +41,86 @@ export default function BuyBook({ book }: { book: BuyableBook }) {
     }
   }
 
+  const panel = (
+    <>
+      {state === "done" ? (
+        <div className="rounded-2xl bg-teal-50 border border-teal-100 p-5 text-center">
+          <p className="font-heading text-lg font-bold text-navy">Prompt sent ✓</p>
+          <p className="mt-2 text-sm text-navy/70">{message}</p>
+          <div className="mt-4 flex flex-wrap gap-2 justify-center">
+            {!inline && (
+              <button onClick={() => setOpen(false)} className="rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white">Done</button>
+            )}
+            <a
+              href={`https://wa.me/254729396174?text=${encodeURIComponent(`Hello, I just paid for "${book.title}" (${format}, KSh ${amount}). My M-Pesa number is ${phone}.`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white"
+            >
+              Confirm on WhatsApp
+            </a>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={pay} className="grid gap-4">
+          <div className="grid grid-cols-2 gap-2">
+            {(["soft", "hard"] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFormat(f)}
+                className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
+                  format === f ? "border-gold bg-gold-100/50" : "border-navy/10 bg-mist"
+                }`}
+              >
+                <span className="block font-heading text-sm font-bold capitalize">{f}copy</span>
+                <span className="block text-sm font-bold text-teal-600">
+                  KSh {(f === "soft" ? book.softPrice : book.hardPrice + book.deliveryFee).toLocaleString()}
+                  {f === "hard" ? <span className="block text-[11px] font-medium text-navy/55">incl. delivery</span> : null}
+                </span>
+              </button>
+            ))}
+          </div>
+          <label className="block text-sm font-bold">
+            M-Pesa phone number *
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0729 000 000" inputMode="tel" required className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
+          </label>
+          {format === "hard" && (
+            <>
+              <label className="block text-sm font-bold">
+                Full name *
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required={format === "hard"} className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
+              </label>
+              <label className="block text-sm font-bold">
+                Delivery location *
+                <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town / estate / landmark" required={format === "hard"} className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
+              </label>
+            </>
+          )}
+          {state === "error" && (
+            <p className="rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800" role="alert">{message}</p>
+          )}
+          <button disabled={state === "sending"} className="rounded-full bg-[#0e7a3d] px-6 py-3.5 font-heading text-sm font-bold text-white hover:bg-[#0b6533] disabled:opacity-60">
+            {state === "sending" ? "Sending prompt…" : `Pay KSh ${amount.toLocaleString()} with M-Pesa`}
+          </button>
+          <p className="text-center text-xs text-navy/55">
+            You will receive an M-Pesa STK prompt on your phone — enter your PIN to complete.
+          </p>
+        </form>
+      )}
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div className="rounded-3xl border border-gold/40 bg-white p-6 md:p-8 shadow-card">
+        <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-gold-600">M-Pesa checkout</p>
+        <h2 className="mt-2 font-heading text-2xl font-bold">Buy “{book.title}”</h2>
+        <div className="mt-5">{panel}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="mt-4">
       <p className="text-sm font-bold text-navy">
@@ -62,7 +142,7 @@ export default function BuyBook({ book }: { book: BuyableBook }) {
 
       {open && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-navy-900/70 p-4" role="dialog" aria-modal="true" aria-label={`Buy ${book.title}`}>
-          <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-soft">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-7 shadow-soft">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-heading text-xs font-bold uppercase tracking-widest text-teal">M-Pesa checkout</p>
@@ -72,70 +152,7 @@ export default function BuyBook({ book }: { book: BuyableBook }) {
                 ✕
               </button>
             </div>
-
-            {state === "done" ? (
-              <div className="mt-5 rounded-2xl bg-teal-50 border border-teal-100 p-5 text-center">
-                <p className="font-heading text-lg font-bold text-navy">Prompt sent ✓</p>
-                <p className="mt-2 text-sm text-navy/70">{message}</p>
-                <div className="mt-4 flex gap-2 justify-center">
-                  <button onClick={() => setOpen(false)} className="rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white">Done</button>
-                  <a
-                    href={`https://wa.me/254729396174?text=${encodeURIComponent(`Hello, I just paid for "${book.title}" (${format}, KSh ${amount}). My M-Pesa number is ${phone}.`)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white"
-                  >
-                    Confirm on WhatsApp
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={pay} className="mt-5 grid gap-4">
-                <div className="grid grid-cols-2 gap-2">
-                  {(["soft", "hard"] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFormat(f)}
-                      className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
-                        format === f ? "border-gold bg-gold-100/50" : "border-navy/10 bg-mist"
-                      }`}
-                    >
-                      <span className="block font-heading text-sm font-bold capitalize">{f}copy</span>
-                      <span className="block text-sm font-bold text-teal-600">
-                        KSh {(f === "soft" ? book.softPrice : book.hardPrice + book.deliveryFee).toLocaleString()}
-                        {f === "hard" ? <span className="block text-[11px] font-medium text-navy/55">incl. delivery</span> : null}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <label className="block text-sm font-bold">
-                  M-Pesa phone number *
-                  <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0729 000 000" inputMode="tel" required className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
-                </label>
-                {format === "hard" && (
-                  <>
-                    <label className="block text-sm font-bold">
-                      Full name *
-                      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required={format === "hard"} className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
-                    </label>
-                    <label className="block text-sm font-bold">
-                      Delivery location *
-                      <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town / estate / landmark" required={format === "hard"} className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
-                    </label>
-                  </>
-                )}
-                {state === "error" && (
-                  <p className="rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800" role="alert">{message}</p>
-                )}
-                <button disabled={state === "sending"} className="rounded-full bg-[#0e7a3d] px-6 py-3.5 font-heading text-sm font-bold text-white hover:bg-[#0b6533] disabled:opacity-60">
-                  {state === "sending" ? "Sending prompt…" : `Pay KSh ${amount.toLocaleString()} with M-Pesa`}
-                </button>
-                <p className="text-center text-xs text-navy/55">
-                  You will receive an M-Pesa STK prompt on your phone — enter your PIN to complete.
-                </p>
-              </form>
-            )}
+            <div className="mt-5">{panel}</div>
           </div>
         </div>
       )}
