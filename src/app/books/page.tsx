@@ -145,9 +145,6 @@ export default async function BooksPage() {
 
         <div className="mt-10">
           <Disclaimer />
-          <p className="mt-3 text-xs text-navy/50">
-            <Link href="/admin" className="underline hover:text-teal">Manage books in admin →</Link>
-          </p>
         </div>
       </Container>
     </div>

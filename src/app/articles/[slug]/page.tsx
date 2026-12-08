@@ -208,9 +208,6 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <div className="mt-8">
           <Disclaimer />
           <p className="sr-only">{MEDICAL_DISCLAIMER}</p>
-          <p className="mt-3 text-xs text-navy/50">
-            <Link href="/admin" className="underline hover:text-teal">Manage this article in admin →</Link>
-          </p>
         </div>
           </div>
 
