@@ -40,7 +40,7 @@ export default function Navbar() {
 
   return (
     <header id="top" className="sticky top-0 z-50 border-b border-gold/30 bg-navy-900/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between gap-2 px-5 sm:px-8">
+      <div className="relative mx-auto flex h-[68px] w-full max-w-6xl items-center justify-between gap-2 px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-3" aria-label="ED Kimemia — home">
           <Image
             src="/logo.png"
@@ -86,31 +86,50 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile */}
+      {/* Mobile — overlay dropdown so page content never shifts */}
       {open && (
-        <nav className="border-t border-gold/30 bg-navy-900 px-5 py-4 lg:hidden" aria-label="Mobile">
-          <div className="grid gap-1">
-            {NAV_LINKS.map((l) => (
+        <>
+          <button
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-navy-950/60 backdrop-blur-[2px] lg:hidden"
+          />
+          <nav
+            className="absolute inset-x-0 top-full z-50 border-b border-gold/30 bg-navy-900 px-5 pb-5 pt-3 shadow-soft lg:hidden"
+            aria-label="Mobile"
+          >
+            <div className="mx-auto grid max-h-[70vh] gap-1 overflow-y-auto">
               <Link
-                key={l.href}
-                href={l.href}
+                href="/"
                 onClick={() => setOpen(false)}
                 className={`rounded-xl px-4 py-3 font-heading text-sm font-bold ${
-                  isActive(pathname, l.href) ? "bg-gold text-navy" : "text-white hover:bg-white/10"
+                  pathname === "/" ? "bg-gold text-navy" : "text-white hover:bg-white/10"
                 }`}
               >
-                {l.label}
+                Home
               </Link>
-            ))}
-            <Link
-              href="/consult"
-              onClick={() => setOpen(false)}
-              className="mt-2 rounded-full bg-gold px-5 py-3 text-center font-heading text-sm font-bold text-navy"
-            >
-              Book Consult
-            </Link>
-          </div>
-        </nav>
+              {NAV_LINKS.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`rounded-xl px-4 py-3 font-heading text-sm font-bold ${
+                    isActive(pathname, l.href) ? "bg-gold text-navy" : "text-white hover:bg-white/10"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              ))}
+              <Link
+                href="/consult"
+                onClick={() => setOpen(false)}
+                className="mt-2 rounded-full bg-gold px-5 py-3 text-center font-heading text-sm font-bold text-navy"
+              >
+                Book Consult
+              </Link>
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );

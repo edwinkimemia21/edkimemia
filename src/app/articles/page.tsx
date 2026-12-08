@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageHero } from "@/components/ui";
-import { ArticleCard } from "@/components/cards";
 import { BookshelfMini, ConsultMini } from "@/components/sidebar";
 import { getPublishedArticles } from "@/lib/content";
 import { readDb } from "@/lib/store";
@@ -27,13 +26,23 @@ export default async function ArticlesPage() {
       <Container className="pt-12 md:pt-14">
         <ArticlesBrowser articles={articles} categories={db.categories} />
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
-          <div>
-            <h2 className="font-heading text-xl font-bold">All articles</h2>
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {articles.map((a) => (
-                <ArticleCard key={a.slug} article={a} />
+          <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-card">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-teal">New here?</p>
+            <h2 className="mt-2 font-heading text-xl font-bold">Start with these three</h2>
+            <ul className="mt-4 space-y-3">
+              {articles.slice(0, 3).map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/articles/${a.slug}`} className="group block rounded-2xl bg-mist p-4 hover:bg-teal-50">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                      {a.category.replace(/-/g, " ")} · {a.readMinutes} min
+                    </span>
+                    <span className="mt-1 block font-heading text-[15px] font-bold leading-snug text-navy group-hover:text-teal-600">
+                      {a.title}
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
           <aside className="grid gap-5 lg:sticky lg:top-24">
             <section className="rounded-3xl border border-navy/10 bg-white p-6 shadow-card" aria-label="Browse by topic">

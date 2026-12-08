@@ -61,6 +61,29 @@ function renderBody(body: string) {
   });
 }
 
+function VideoEmbed({ url, credit, title }: { url: string; credit?: string; title: string }) {
+  return (
+    <div className="my-8">
+      <div className="overflow-hidden rounded-3xl border border-navy/10 shadow-card bg-black">
+        {isYouTubeEmbed(url) ? (
+          <iframe
+            src={toEmbedUrl(url)}
+            title={`Related video for ${title}`}
+            className="aspect-video w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <video src={url} controls className="aspect-video w-full" />
+        )}
+      </div>
+      <p className="mt-2 text-xs text-navy/50">
+        Related video{credit ? ` by ${credit}` : ""}, embedded from YouTube for
+        education — views expressed belong to the creator.
+      </p>
+    </div>
+  );
+}
 function isYouTubeEmbed(url: string): boolean {
   return /youtube\.com\/embed|youtu\.be|youtube\.com\/watch/.test(url);
 }
@@ -148,29 +171,24 @@ export default async function ArticlePage({ params }: { params: { slug: string }
             />
           </div>
         ) : null}
-        {article.videoUrl ? (
-          <div>
-            <div className="overflow-hidden rounded-3xl border border-navy/10 shadow-card bg-black">
-              {isYouTubeEmbed(article.videoUrl) ? (
-                <iframe
-                  src={toEmbedUrl(article.videoUrl)}
-                  title={`Related video for ${article.title}`}
-                  className="aspect-video w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              ) : (
-                <video src={article.videoUrl} controls className="aspect-video w-full" />
-              )}
-            </div>
-            <p className="mt-2 text-xs text-navy/50">
-              Related video{article.videoCredit ? ` by ${article.videoCredit}` : ""}, embedded from YouTube for
-              education — views expressed belong to the creator.
-            </p>
-          </div>
-        ) : null}
 
-        <div className="prose-med mt-10">{renderBody(article.body)}</div>
+        <div className="prose-med mt-10">
+          {(() => {
+            const blocks = article.body.split(/\n\s*\n/);
+            const mid = Math.min(3, Math.max(2, Math.ceil(blocks.length / 3)));
+            const head = blocks.slice(0, mid).join("\n\n");
+            const tail = blocks.slice(mid).join("\n\n");
+            return (
+              <>
+                {renderBody(head)}
+                {article.videoUrl ? (
+                  <VideoEmbed url={article.videoUrl} credit={article.videoCredit} title={article.title} />
+                ) : null}
+                {tail ? renderBody(tail) : null}
+              </>
+            );
+          })()}
+        </div>
 
         {article.references && article.references.length > 0 && (
           <div className="mt-10 rounded-3xl border border-navy/10 bg-white p-7">

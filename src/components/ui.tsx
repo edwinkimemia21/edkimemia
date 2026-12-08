@@ -76,8 +76,17 @@ export function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden bg-navy-900 text-white">
-      {/* image-gradient backdrop: deep navy → teal with gold glow + grid texture */}
-      <div className="absolute inset-0 bg-gradient-to-br from-navy-900 via-navy to-teal-700" aria-hidden />
+      {/* background image + gradient overlays for readability */}
+      <div className="absolute inset-0" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/og-cover.svg"
+          alt=""
+          className="h-full w-full object-cover opacity-40"
+          loading="eager"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-navy-900/95 via-navy-900/85 to-teal-800/80" />
+      </div>
       <div className="hero-grid absolute inset-0 opacity-30" aria-hidden />
       <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/25 blur-[100px]" aria-hidden />
       <div className="absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-teal/40 blur-[100px]" aria-hidden />

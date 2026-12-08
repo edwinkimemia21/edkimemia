@@ -49,16 +49,21 @@ export default function AdminPage() {
     load();
   }, []);
 
+  const [showPw, setShowPw] = useState(false);
+  const [busy, setBusy] = useState(false);
+
   async function login(e: React.FormEvent) {
     e.preventDefault();
+    setBusy(true);
     setLoginError("");
     const res = await fetch("/api/admin/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password }),
     });
+    setBusy(false);
     if (!res.ok) {
-      setLoginError("Incorrect password.");
+      setLoginError("Incorrect password. Try again.");
       return;
     }
     setPassword("");
@@ -90,60 +95,96 @@ export default function AdminPage() {
   }
 
   if (authed === null) {
-    return <div className="mx-auto max-w-6xl px-5 py-20">Loading admin…</div>;
+    return (
+      <div className="mx-auto max-w-6xl px-5 py-20">
+        <div className="flex items-center gap-3 text-navy/60">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-navy/20 border-t-teal" aria-hidden />
+          Loading admin…
+        </div>
+      </div>
+    );
   }
 
   if (!authed || !db) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20">
-        <div className="rounded-3xl border border-navy/10 bg-white p-8 shadow-card">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-teal">Secure admin</p>
-          <h1 className="mt-2 font-heading text-2xl font-bold">Sign in to manage content</h1>
-          <p className="mt-2 text-sm text-navy/60">
-            Protected by password + signed HttpOnly session cookie. Set <code>ADMIN_PASSWORD</code> and{" "}
-            <code>ADMIN_SECRET</code> in production.
-          </p>
-          <form onSubmit={login} className="mt-6 grid gap-4">
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Admin password"
-              className="rounded-2xl border border-navy/15 bg-mist px-5 py-3.5"
-            />
-            {loginError && <p className="text-sm text-red-700">{loginError}</p>}
-            <button className="rounded-full bg-navy px-6 py-3.5 font-heading text-sm font-bold text-white">Sign in</button>
+      <div className="mx-auto max-w-md px-5 py-16 md:py-20">
+        <div className="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-card">
+          <div className="bg-gradient-to-br from-navy-900 via-navy to-teal-700 px-8 py-8 text-white">
+            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-gold-200">ED Kimemia · Secure admin</p>
+            <h1 className="mt-2 font-heading text-2xl font-bold">Welcome back</h1>
+            <p className="mt-1 text-sm text-white/70">Sign in to manage articles, books and site content.</p>
+          </div>
+          <form onSubmit={login} className="grid gap-4 p-8">
+            <label className="block">
+              <span className="font-heading text-sm font-bold">Admin password</span>
+              <span className="relative mt-2 block">
+                <input
+                  type={showPw ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter admin password"
+                  autoComplete="current-password"
+                  className="w-full rounded-2xl border border-navy/15 bg-mist px-5 py-3.5 pr-20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw(!showPw)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-3 py-1 text-xs font-bold text-teal hover:bg-teal-50"
+                >
+                  {showPw ? "Hide" : "Show"}
+                </button>
+              </span>
+            </label>
+            {loginError && <p className="rounded-2xl bg-red-50 border border-red-200 p-3 text-sm text-red-800" role="alert">{loginError}</p>}
+            <button disabled={busy} className="rounded-full bg-navy px-6 py-3.5 font-heading text-sm font-bold text-white hover:bg-navy-700 disabled:opacity-50">
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
+            <p className="text-xs leading-5 text-navy/50">
+              Protected by password + signed HttpOnly session cookie. Set <code>ADMIN_PASSWORD</code> and{" "}
+              <code>ADMIN_SECRET</code> in production. <a href="/" className="font-bold text-teal underline">← Back to site</a>
+            </p>
           </form>
         </div>
       </div>
     );
   }
 
+  const published = db.articles.filter((a) => a.status === "published").length;
+  const drafts = db.articles.filter((a) => a.status === "draft").length;
+  const publishedBooks = (db.books || []).filter((b) => b.status === "published").length;
+
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-navy/10 bg-white p-6 md:p-8 shadow-card">
         <div>
           <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-teal">Admin dashboard</p>
           <h1 className="font-heading text-3xl font-bold">Content management</h1>
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+            <span className="rounded-full bg-teal-50 border border-teal-100 px-3 py-1 text-teal-700">{published} published</span>
+            <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-800">{drafts} drafts</span>
+            <span className="rounded-full bg-mist border border-navy/10 px-3 py-1 text-navy/70">{publishedBooks} books live</span>
+          </div>
         </div>
         <div className="flex gap-2">
-          <a href="/" target="_blank" className="rounded-full border border-navy/15 bg-white px-5 py-2.5 text-sm font-bold">View site</a>
-          <button onClick={logout} className="rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white">Sign out</button>
+          <a href="/" target="_blank" className="rounded-full border border-navy/15 bg-white px-5 py-2.5 text-sm font-bold hover:border-teal">View site ↗</a>
+          <button onClick={logout} className="rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white hover:bg-navy-700">Sign out</button>
         </div>
       </div>
 
       {notice && <p className="mt-4 rounded-2xl bg-teal-50 border border-teal-100 p-4 text-sm" role="status">{notice}</p>}
 
-      <div className="mt-6 flex flex-wrap gap-2">
-        {(["articles", "categories", "publications", "books", "biography", "seo", "media"] as Tab[]).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-full px-5 py-2.5 text-sm font-bold capitalize ${tab === t ? "bg-teal text-white" : "bg-white border border-navy/15"}`}
-          >
-            {t}
-          </button>
-        ))}
+      <div className="sticky top-[68px] z-30 -mx-5 mt-6 bg-mist/90 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8">
+        <div className="flex gap-2 overflow-x-auto">
+          {(["articles", "books", "categories", "biography", "seo", "media", "publications"] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => { setTab(t); setEditing(null); }}
+              className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold capitalize transition-colors ${tab === t ? "bg-teal text-white shadow-card" : "bg-white border border-navy/15 hover:border-teal"}`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-6 rounded-3xl border border-navy/10 bg-white p-6 md:p-8 shadow-card">
@@ -171,7 +212,13 @@ function ArticlesTab({
   saving: boolean;
 }) {
   const [filter, setFilter] = useState("all");
-  const list = db.articles.filter((a) => (filter === "all" ? true : a.status === filter));
+  const [search, setSearch] = useState("");
+  const list = db.articles.filter((a) => {
+    if (filter !== "all" && a.status !== filter) return false;
+    const needle = search.trim().toLowerCase();
+    if (!needle) return true;
+    return [a.title, a.slug, a.category, ...(a.tags || [])].join(" ").toLowerCase().includes(needle);
+  });
 
   function slugify(s: string) {
     return s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-");
@@ -201,23 +248,37 @@ function ArticlesTab({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-heading text-xl font-bold">Articles ({db.articles.length})</h2>
-        <div className="flex gap-2">
+        <h2 className="font-heading text-xl font-bold">Articles ({list.length}/{db.articles.length})</h2>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search title, slug, tag…"
+            className="rounded-full border border-navy/15 bg-mist px-4 py-2 text-sm"
+          />
           <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold">
             <option value="all">All</option>
             <option value="published">Published</option>
             <option value="draft">Drafts</option>
             <option value="archived">Archived</option>
           </select>
-          <button onClick={() => setEditing(emptyArticle(db.categories))} className="rounded-full bg-teal px-5 py-2 text-sm font-bold text-white">+ New article</button>
+          <button onClick={() => setEditing(emptyArticle(db.categories))} className="rounded-full bg-teal px-5 py-2 text-sm font-bold text-white hover:bg-teal-600">+ New article</button>
         </div>
       </div>
       <ul className="mt-5 space-y-3">
         {list.map((a) => (
-          <li key={a.slug} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist p-4">
-            <div>
-              <p className="font-heading font-bold">{a.title || "(untitled)"} <StatusPill status={a.status} /></p>
-              <p className="text-xs text-navy/55">/{a.slug} · {a.category} · {a.readMinutes} min {a.featured ? "· ★ Featured" : ""}</p>
+          <li key={a.slug} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist p-4 hover:bg-teal-50/50 transition-colors">
+            <div className="flex min-w-0 items-center gap-3">
+              {a.coverImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={a.coverImage} alt="" className="h-12 w-20 shrink-0 rounded-lg object-cover ring-1 ring-navy/10" loading="lazy" />
+              ) : (
+                <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg bg-navy/10 text-[10px] font-bold text-navy/50">NO COVER</span>
+              )}
+              <div className="min-w-0">
+                <p className="font-heading font-bold truncate">{a.title || "(untitled)"} <StatusPill status={a.status} /></p>
+                <p className="text-xs text-navy/55 truncate">/{a.slug} · {a.category} · {a.readMinutes} min {a.featured ? "· ★ Featured" : ""}</p>
+              </div>
             </div>
             <div className="flex gap-2">
               <button onClick={() => setEditing({ ...a, references: a.references || [], tags: a.tags || [] })} className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-bold">Edit</button>

@@ -59,12 +59,13 @@ export default function ContactForm() {
         </label>
         <label className="block">
           <span className="font-heading text-sm font-bold">Enquiry type *</span>
-          <select name="topic" required className="mt-2 w-full rounded-2xl border border-navy/15 bg-mist px-5 py-3.5 font-semibold" defaultValue="Collaboration">
+          <select name="topic" required className="mt-2 w-full rounded-2xl border border-navy/15 bg-mist px-5 py-3.5 font-semibold" defaultValue="Consultation">
+            <option>Consultation</option>
             <option>Collaboration</option>
             <option>Medical education / teaching</option>
-            <option>Research</option>
             <option>Speaking invitation</option>
             <option>Media</option>
+            <option>Book order support</option>
             <option>Other professional enquiry</option>
           </select>
         </label>
