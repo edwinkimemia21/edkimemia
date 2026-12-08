@@ -10,17 +10,19 @@ export function SectionHeading({
   title,
   description,
   align = "left",
+  dark = false,
 }: {
   eyebrow: string;
   title: string;
   description?: string;
   align?: "left" | "center";
+  dark?: boolean;
 }) {
   return (
     <div className={align === "center" ? "text-center mx-auto max-w-2xl" : "max-w-2xl"}>
-      <p className="text-teal font-heading text-xs font-bold uppercase tracking-[0.22em]">{eyebrow}</p>
-      <h2 className="font-heading text-3xl md:text-4xl font-bold tracking-tight text-navy mt-3">{title}</h2>
-      {description ? <p className="mt-4 text-navy/70 leading-7">{description}</p> : null}
+      <p className={`${dark ? "text-gold-200" : "text-teal"} font-heading text-xs font-bold uppercase tracking-[0.22em]`}>{eyebrow}</p>
+      <h2 className={`font-heading text-3xl md:text-4xl font-bold tracking-tight mt-3 ${dark ? "text-white" : "text-navy"}`}>{title}</h2>
+      {description ? <p className={`mt-4 leading-7 ${dark ? "text-white/75" : "text-navy/70"}`}>{description}</p> : null}
     </div>
   );
 }

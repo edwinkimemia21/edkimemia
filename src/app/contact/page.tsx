@@ -82,7 +82,7 @@ export default function ContactPage() {
               </a>
             </div>
             <div className="rounded-3xl bg-navy p-8 text-white">
-              <SectionHeading eyebrow="Direct" title="What to include" />
+              <SectionHeading dark eyebrow="Direct" title="What to include" />
               <ul className="mt-4 space-y-2.5 text-sm leading-6 text-white/80">
                 <li>• Who you are and your organisation</li>
                 <li>• Nature of the enquiry (consultation, teaching, speaking)</li>

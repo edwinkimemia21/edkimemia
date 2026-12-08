@@ -111,7 +111,7 @@ export default function ConsultPage() {
         </section>
 
         <section className="mt-10 rounded-[2rem] bg-navy-900 p-8 md:p-12 text-white border border-gold/30">
-          <SectionHeading eyebrow="How to book" title="Three quick options" description="Consultations are arranged directly — no payment is taken on this page." />
+          <SectionHeading dark eyebrow="How to book" title="Three quick options" description="Consultations are arranged directly — no payment is taken on this page." />
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <a
               href={WA("Hello ED Kimemia, I'd like to book a consultation. My name is ___, I'd like to discuss ___, and I'm available ___.")}

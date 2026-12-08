@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   authors: [{ name: "ED Kimemia", url: SITE_URL }],
   icons: {
     icon: "/icon.png",
-    apple: "/icon.png",
+    apple: "/apple-icon.png",
   },
   openGraph: {
     type: "website",
