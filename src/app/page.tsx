@@ -241,26 +241,44 @@ export default async function HomePage() {
             </ButtonLink>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {books.slice(0, 3).map((b) => (
-              <Link key={b.id} href="/books" className="card-hover rounded-3xl border border-gold/40 bg-white p-5 shadow-card block">
-                {b.coverImage ? (
-                  <span className="block overflow-hidden rounded-2xl ring-1 ring-navy/10">
+            {books.slice(0, 3).map((b) => {
+              const wa = `https://wa.me/254729396174?text=${encodeURIComponent(`Hello Edwin Kimemia, I'd like to order "${b.title}". My preferred format is: softcopy / hardcopy. My name is ___.`)}`;
+              return (
+              <article key={b.id} className="card-hover flex flex-col rounded-3xl border border-gold/40 bg-white p-5 shadow-card">
+                <Link href={`/books/${b.id}`} className="block overflow-hidden rounded-2xl ring-1 ring-navy/10" aria-label={`View ${b.title}`}>
+                  {b.coverImage ? (
                     <Image src={b.coverImage} alt={`Cover of ${b.title}`} width={800} height={1200} className="aspect-[2/3] w-full object-cover object-top" loading="lazy" />
-                  </span>
-                ) : null}
+                  ) : null}
+                </Link>
                 <span className="mt-4 block h-1 w-10 rounded-full bg-gold" aria-hidden />
                 {b.subtitle ? (
                   <p className="mt-3 text-[11px] font-bold uppercase tracking-widest text-gold-600">{b.subtitle}</p>
                 ) : null}
-                <h3 className="mt-1.5 font-heading text-xl font-bold leading-snug">{b.title}</h3>
+                <Link href={`/books/${b.id}`} className="mt-1.5 font-heading text-xl font-bold leading-snug hover:text-teal-600">
+                  {b.title}
+                </Link>
                 <p className="mt-2 text-sm font-bold text-navy">
-                  KSh {(b.softPrice ?? 499).toLocaleString()} <span className="font-medium text-navy/50">soft</span>
-                  <span className="mx-1.5 text-navy/25">·</span>
-                  KSh {(b.hardPrice ?? 999).toLocaleString()} <span className="font-medium text-navy/50">hard</span>
+                  From KSh {(b.softPrice ?? 499).toLocaleString()} <span className="font-medium text-navy/50">· M-Pesa checkout</span>
                 </p>
-                <span className="mt-3 inline-block text-sm font-bold text-teal">Buy with M-Pesa →</span>
-              </Link>
-            ))}
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/books/${b.id}`}
+                    className="inline-flex items-center justify-center rounded-full bg-gold px-4 py-3 font-heading text-sm font-bold text-navy hover:bg-gold-200 transition-all"
+                  >
+                    Buy now →
+                  </Link>
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center rounded-full border-2 border-[#25D366] px-4 py-3 font-heading text-sm font-bold text-[#0e7a3d] hover:bg-[#25D366] hover:text-white transition-all"
+                  >
+                    WhatsApp
+                  </a>
+                </div>
+              </article>
+              );
+            })}
           </div>
         </Container>
       </section>

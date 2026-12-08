@@ -98,6 +98,7 @@ export default function Footer() {
               ["/about", "About"],
               ["/books", "Books"],
               ["/consult", "Book a Consult"],
+              ["/links", "All Links"],
               ["/contact", "Contact & Speaking"],
               ["/privacy-policy", "Privacy Policy"],
               ["/terms", "Terms of Use"],
