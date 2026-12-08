@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+dist/
+data/messages.json
+public/uploads/*
+!public/uploads/.gitkeep
+.env
+.env.local
+*.log
+.DS_Store

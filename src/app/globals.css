@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #142d40;
+  --teal: #168c89;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-mist text-navy font-body antialiased;
+}
+
+::selection {
+  background: #168c89;
+  color: #fff;
+}
+
+.prose-med h2 {
+  @apply font-heading text-2xl md:text-[1.7rem] font-bold text-navy mt-10 mb-4 tracking-tight;
+}
+.prose-med p {
+  @apply text-[1.05rem] leading-8 text-navy/80 mb-5;
+}
+.prose-med ul {
+  @apply list-disc pl-6 space-y-2 text-navy/80 leading-7 mb-6;
+}
+.prose-med ol {
+  @apply list-decimal pl-6 space-y-2 text-navy/80 leading-7 mb-6;
+}
+
+.card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+}
+.card-hover:hover {
+  transform: translateY(-6px);
+}
+
+.hero-grid {
+  background-image: radial-gradient(rgba(22, 140, 137, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.fade-up {
+  animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fade-up-1 { animation-delay: 0.08s; }
+.fade-up-2 { animation-delay: 0.18s; }
+.fade-up-3 { animation-delay: 0.3s; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+input, textarea, select {
+  @apply outline-none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #168c89 !important;
+  box-shadow: 0 0 0 3px rgba(22, 140, 137, 0.15);
+}

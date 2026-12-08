@@ -1,0 +1,144 @@
+"use client";
+
+import { useState } from "react";
+
+export interface BuyableBook {
+  id: string;
+  title: string;
+  softPrice: number;
+  hardPrice: number;
+  deliveryFee: number;
+}
+
+export default function BuyBook({ book }: { book: BuyableBook }) {
+  const [open, setOpen] = useState(false);
+  const [format, setFormat] = useState<"soft" | "hard">("soft");
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const [location, setLocation] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [message, setMessage] = useState("");
+
+  const amount = format === "soft" ? book.softPrice : book.hardPrice + book.deliveryFee;
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    setState("sending");
+    setMessage("");
+    try {
+      const res = await fetch("/api/mpesa/stk", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookId: book.id, format, phone, name, location }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Payment failed.");
+      setState("done");
+      setMessage(json.message);
+    } catch (err: unknown) {
+      setState("error");
+      setMessage(err instanceof Error ? err.message : "Payment failed.");
+    }
+  }
+
+  return (
+    <div className="mt-4">
+      <p className="text-sm font-bold text-navy">
+        Softcopy <span className="text-teal-600">KSh {book.softPrice.toLocaleString()}</span>
+        <span className="mx-2 text-navy/30">·</span>
+        Hardcopy <span className="text-teal-600">KSh {book.hardPrice.toLocaleString()}</span>
+        <span className="text-navy/55 font-medium"> + KSh {book.deliveryFee.toLocaleString()} delivery</span>
+      </p>
+      <button
+        onClick={() => {
+          setOpen(true);
+          setState("idle");
+          setMessage("");
+        }}
+        className="mt-3 w-full rounded-full bg-navy px-5 py-3 font-heading text-sm font-bold text-white hover:bg-navy-700"
+      >
+        Buy with M-Pesa
+      </button>
+
+      {open && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-navy-900/70 p-4" role="dialog" aria-modal="true" aria-label={`Buy ${book.title}`}>
+          <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-soft">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-heading text-xs font-bold uppercase tracking-widest text-teal">M-Pesa checkout</p>
+                <h3 className="mt-1 font-heading text-xl font-bold">{book.title}</h3>
+              </div>
+              <button onClick={() => setOpen(false)} className="rounded-full border border-navy/15 px-3 py-1.5 text-sm font-bold" aria-label="Close">
+                ✕
+              </button>
+            </div>
+
+            {state === "done" ? (
+              <div className="mt-5 rounded-2xl bg-teal-50 border border-teal-100 p-5 text-center">
+                <p className="font-heading text-lg font-bold text-navy">Prompt sent ✓</p>
+                <p className="mt-2 text-sm text-navy/70">{message}</p>
+                <div className="mt-4 flex gap-2 justify-center">
+                  <button onClick={() => setOpen(false)} className="rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white">Done</button>
+                  <a
+                    href={`https://wa.me/254729396174?text=${encodeURIComponent(`Hello, I just paid for "${book.title}" (${format}, KSh ${amount}). My M-Pesa number is ${phone}.`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-bold text-white"
+                  >
+                    Confirm on WhatsApp
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={pay} className="mt-5 grid gap-4">
+                <div className="grid grid-cols-2 gap-2">
+                  {(["soft", "hard"] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFormat(f)}
+                      className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
+                        format === f ? "border-gold bg-gold-100/50" : "border-navy/10 bg-mist"
+                      }`}
+                    >
+                      <span className="block font-heading text-sm font-bold capitalize">{f}copy</span>
+                      <span className="block text-sm font-bold text-teal-600">
+                        KSh {(f === "soft" ? book.softPrice : book.hardPrice + book.deliveryFee).toLocaleString()}
+                        {f === "hard" ? <span className="block text-[11px] font-medium text-navy/55">incl. delivery</span> : null}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <label className="block text-sm font-bold">
+                  M-Pesa phone number *
+                  <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0729 000 000" inputMode="tel" required className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
+                </label>
+                {format === "hard" && (
+                  <>
+                    <label className="block text-sm font-bold">
+                      Full name *
+                      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required={format === "hard"} className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
+                    </label>
+                    <label className="block text-sm font-bold">
+                      Delivery location *
+                      <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Town / estate / landmark" required={format === "hard"} className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
+                    </label>
+                  </>
+                )}
+                {state === "error" && (
+                  <p className="rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800" role="alert">{message}</p>
+                )}
+                <button disabled={state === "sending"} className="rounded-full bg-[#0e7a3d] px-6 py-3.5 font-heading text-sm font-bold text-white hover:bg-[#0b6533] disabled:opacity-60">
+                  {state === "sending" ? "Sending prompt…" : `Pay KSh ${amount.toLocaleString()} with M-Pesa`}
+                </button>
+                <p className="text-center text-xs text-navy/55">
+                  You will receive an M-Pesa STK prompt on your phone — enter your PIN to complete.
+                </p>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
