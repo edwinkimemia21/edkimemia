@@ -8,6 +8,10 @@ const ORDERS_FILE = path.join(process.cwd(), "data", "orders.json");
  * Daraja STK callback. Safaricom POSTs the transaction result here.
  * Set MPESA_CALLBACK_URL to https://<domain>/api/mpesa/callback
  */
+export async function GET() {
+  return NextResponse.json({ ok: true, service: "mpesa-callback" });
+}
+
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
@@ -42,7 +46,11 @@ export async function POST(req: Request) {
         receipt: receipt || undefined,
         callbackAt: new Date().toISOString(),
       };
-      await fs.writeFile(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+      try {
+        await fs.writeFile(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+      } catch {
+        // Vercel filesystem is ephemeral — log only, still acknowledge.
+      }
     }
     console.log("M-Pesa callback:", checkoutId, resultCode === 0 ? "PAID" : "FAILED", receipt);
   } catch (e) {

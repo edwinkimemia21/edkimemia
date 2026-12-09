@@ -84,10 +84,16 @@ export async function POST(req: Request) {
     order.status = "pending";
     order.checkoutRequestID = stk.CheckoutRequestID;
     order.merchantRequestID = stk.MerchantRequestID;
-    const orders = await readOrders();
-    orders.push(order);
-    await fs.mkdir(path.dirname(ORDERS_FILE), { recursive: true });
-    await fs.writeFile(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+    // Best-effort persistence: Vercel's filesystem is ephemeral/read-only,
+    // so never fail the payment if the local JSON write fails.
+    try {
+      const orders = await readOrders();
+      orders.push(order);
+      await fs.mkdir(path.dirname(ORDERS_FILE), { recursive: true });
+      await fs.writeFile(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+    } catch (e) {
+      console.warn("Order persistence skipped (ephemeral FS):", e);
+    }
     return NextResponse.json({
       ok: true,
       message: `M-Pesa prompt sent to ${phone}. Enter your PIN to pay KSh ${amount.toLocaleString()}.`,
