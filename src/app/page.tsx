@@ -14,7 +14,6 @@ export default async function HomePage() {
   const latest = articles.slice(0, 3);
   const bio = db.biography;
   const books = db.books || [];
-  const publishedBooks = books.filter((b) => b.status === "published").length;
 
   return (
     <>
@@ -47,21 +46,6 @@ export default async function HomePage() {
                 Book a Consult
               </Link>
             </div>
-            <dl className="fade-up fade-up-3 mt-8 flex flex-wrap gap-x-8 gap-y-3">
-              {[
-                [`${publishedBooks}`, "Authored books"],
-                [`${articles.length}+`, "Evidence-based articles"],
-                ["Kenya · Africa", "Context-first focus"],
-              ].map(([v, l]) => (
-                <div key={l} className="flex items-center gap-2.5">
-                  <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/20 text-[11px] font-bold text-gold-200">✓</span>
-                  <div className="leading-tight">
-                    <dt className="sr-only">{l}</dt>
-                    <dd className="font-heading text-sm font-bold text-white">{v} <span className="font-medium text-white/60">— {l}</span></dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
           </div>
 
           {/* Portrait / professional card */}
@@ -82,11 +66,6 @@ export default async function HomePage() {
                   <p className="font-heading text-lg font-bold">ED Kimemia</p>
                   <p className="text-sm text-white/70">Registered Clinical Officer · Nephrology focus</p>
                 </div>
-              </div>
-              <div className="relative -mt-10 mr-4 flex justify-end">
-                <Link href="/books" className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 font-heading text-xs font-bold text-navy shadow-card hover:bg-gold-200">
-                  {publishedBooks} authored books — shop the shelf →
-                </Link>
               </div>
               <div className="mt-5 grid grid-cols-3 gap-3 text-center">
                 {[

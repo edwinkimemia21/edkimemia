@@ -5,6 +5,7 @@ import "@uiw/react-md-editor/markdown-editor.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import Script from "next/script";
 import { personJsonLd } from "@/lib/content";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
@@ -50,12 +51,21 @@ export const metadata: Metadata = {
     images: ["/og-cover.svg"],
   },
   robots: { index: true, follow: true },
+  verification: {
+    google: "wfZtmQZlajOjdtzQ91A3P5nE-tsE49WnlV_B8HyjgDs",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${manrope.variable} ${inter.variable}`}>
+        <Script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1165378217849279"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
