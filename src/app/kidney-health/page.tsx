@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Container, SectionHeading, Disclaimer, PageHero } from "@/components/ui";
 import { ArticleCard } from "@/components/cards";
@@ -10,36 +11,71 @@ export const metadata: Metadata = {
     "Evidence-based kidney health education: CKD, AKI, hypertension, diabetes, dialysis, kidney function tests and prevention.",
 };
 
+const PD_CREDIT = "Public domain · Gray's Anatomy (1918) via Wikimedia Commons";
+const BLAUSEN_CREDIT = "Blausen.com staff (2014), WikiJournal of Medicine · CC BY 3.0 via Wikimedia Commons";
+const CORPUSCLE_CREDIT = "M. Komorniczak / Shypoetess · CC BY-SA 3.0 via Wikimedia Commons";
+
+function Figure({
+  src,
+  alt,
+  caption,
+  credit,
+  w,
+  h,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+  w: number;
+  h: number;
+}) {
+  return (
+    <figure className="overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-card">
+      <Image src={src} alt={alt} width={w} height={h} className="w-full object-cover" loading="lazy" />
+      <figcaption className="px-5 py-3">
+        <span className="block text-sm font-semibold text-navy/80">{caption}</span>
+        <span className="mt-1 block text-[11px] text-navy/50">{credit}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 const SECTIONS = [
   {
     id: "ckd",
     icon: "CKD",
     title: "Chronic Kidney Disease (CKD)",
     body: "CKD means kidney structure or function has been abnormal for 3+ months. Staging combines eGFR (G1–G5) with albuminuria (A1–A3). Diabetes and hypertension are the leading causes. Early detection with eGFR + uACR, blood pressure and diabetes control, and timely nephrology referral slow progression.",
+    image: { src: "/nephro/kidney-anatomy.png", alt: "Labelled diagram of kidney anatomy: cortex, medulla, pyramids, pelvis and ureter", caption: "Know the parts: cortex, medulla and pyramids filter blood; the pelvis and ureter carry urine away.", credit: BLAUSEN_CREDIT, w: 1600, h: 1200 },
   },
   {
     id: "aki",
     icon: "AKI",
     title: "Acute Kidney Injury (AKI)",
     body: "AKI is a sudden fall in kidney function — often from reduced perfusion (pre-renal), intrinsic injury, or obstruction (post-renal). Always exclude obstruction first, review fluids, sepsis, medicines and blood pressure, track creatinine trends, and escalate hyperkalaemia, acidosis or overload urgently.",
+    image: { src: "/nephro/renal-tubule.png", alt: "Diagram of the renal tubule and its blood supply", caption: "The tubules and their blood supply — where acute tubular injury happens in AKI.", credit: PD_CREDIT, w: 602, h: 600 },
   },
   {
     id: "tests",
     icon: "LAB",
     title: "Kidney Function Tests",
     body: "eGFR estimates filtration from creatinine (interpret with muscle mass and trends); uACR detects albumin leakage early; urinalysis adds direction; ultrasound assesses size and obstruction. Bring a full medication list to every kidney review and avoid NSAIDs unless advised.",
+    image: { src: "/nephro/renal-corpuscle.svg", alt: "Diagram of the renal corpuscle: glomerulus, Bowman's capsule and arterioles", caption: "The filter itself: the renal corpuscle. eGFR reflects how well it filters; uACR catches leaks early.", credit: CORPUSCLE_CREDIT, w: 1122, h: 764 },
   },
   {
     id: "dialysis",
     icon: "KRT",
     title: "Dialysis & Kidney Replacement",
     body: "When kidneys can no longer clear waste and fluid adequately, options include haemodialysis (centre-based blood filtering), peritoneal dialysis (home-based, using the peritoneal membrane), kidney transplantation for eligible patients, and supportive conservative care. Access planning starts early.",
+    image: { src: "/nephro/hemodialysis.png", alt: "Illustration of a haemodialysis circuit", caption: "Haemodialysis in outline: blood passes through the dialyser, which clears waste and extra fluid.", credit: BLAUSEN_CREDIT, w: 1024, h: 768 },
   },
   {
     id: "prevention",
     icon: "PRV",
     title: "Prevention",
     body: "Control blood pressure and blood sugar, reduce salt, stay active, maintain healthy weight, avoid smoking, limit alcohol, avoid nephrotoxins (especially NSAIDs), and screen with eGFR + uACR if you live with diabetes, hypertension or family kidney disease.",
+    image: { src: "/nephro/kidney-stones.png", alt: "Illustration of kidney stones", caption: "Cutting salt and drinking enough water also lowers kidney-stone risk — prevention protects in more ways than one.", credit: BLAUSEN_CREDIT, w: 1420, h: 1074 },
   },
 ];
 
@@ -57,14 +93,51 @@ export default async function KidneyHealthPage() {
       />
       <Container className="pt-12 md:pt-14">
 
+        {/* Anatomy first */}
+        <div className="mt-10 rounded-3xl border border-gold/40 bg-white p-6 md:p-8 shadow-card">
+          <SectionHeading eyebrow="Anatomy first" title="Meet your kidneys" description="Two fist-sized organs behind your abdomen filter about 180 litres of blood-derived fluid daily. Each kidney holds around a million nephrons — the microscopic filtering units." />
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <Figure
+              src="/nephro/kidney-section.png"
+              alt="Vertical section of a kidney with numbered parts: adrenal gland, pyramid, hilum, papilla, pelvis, cortex and ureter"
+              caption="Inside a kidney: 1 adrenal gland · 2 pyramid · 3 hilum · 4 papilla · 5 pelvis · 6 cortex · 7 ureter."
+              credit={PD_CREDIT}
+              w={417}
+              h={700}
+            />
+            <Figure
+              src="/nephro/nephron.png"
+              alt="Diagram of a nephron, the microscopic filtering unit of the kidney"
+              caption="The nephron: glomerulus filters, tubule fine-tunes water and salts, collecting duct drains to the pelvis."
+              credit={PD_CREDIT}
+              w={1028}
+              h={722}
+            />
+          </div>
+        </div>
+
         <div className="mt-10 grid gap-5">
           {SECTIONS.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-24 rounded-3xl border border-navy/10 bg-white p-8 shadow-card">
-              <div className="flex items-center gap-4">
-                <span className="inline-flex h-12 min-w-[3rem] items-center justify-center rounded-2xl bg-navy px-3 font-heading text-sm font-bold tracking-wider text-gold-200 ring-1 ring-gold/50">{s.icon}</span>
-                <h2 className="font-heading text-2xl font-bold">{s.title}</h2>
+            <section key={s.id} id={s.id} className="scroll-mt-24 rounded-3xl border border-navy/10 bg-white p-6 md:p-8 shadow-card">
+              <div className="grid gap-6 md:grid-cols-[1fr_300px] md:items-start">
+                <div>
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex h-12 min-w-[3rem] items-center justify-center rounded-2xl bg-navy px-3 font-heading text-sm font-bold tracking-wider text-gold-200 ring-1 ring-gold/50">{s.icon}</span>
+                    <h2 className="font-heading text-2xl font-bold">{s.title}</h2>
+                  </div>
+                  <p className="mt-4 leading-8 text-navy/75">{s.body}</p>
+                </div>
+                {s.image ? (
+                  <Figure
+                    src={s.image.src}
+                    alt={s.image.alt}
+                    caption={s.image.caption}
+                    credit={s.image.credit}
+                    w={s.image.w}
+                    h={s.image.h}
+                  />
+                ) : null}
               </div>
-              <p className="mt-4 leading-8 text-navy/75">{s.body}</p>
             </section>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Container, SectionHeading, Disclaimer, PageHero } from "@/components/ui";
 import { ArticleCard } from "@/components/cards";
 import { getPublishedArticles } from "@/lib/content";
@@ -48,6 +49,26 @@ export default async function MedicalEducationPage() {
             {lessons.map((a) => (
               <ArticleCard key={a.slug} article={a} />
             ))}
+          </div>
+        </section>
+
+        <section className="mt-12 rounded-3xl border border-gold/40 bg-white p-6 md:p-8 shadow-card">
+          <SectionHeading eyebrow="Visual atlas" title="See what the lessons describe" description="Real nephrology diagrams: the microscopic filter and the unit it sits in. Study the picture, then read the lesson." />
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <figure className="overflow-hidden rounded-2xl border border-navy/10">
+              <Image src="/nephro/glomerulus.svg" alt="Diagram of a glomerulus, the filtering tuft of the nephron" width={578} height={768} className="w-full bg-white object-cover" loading="lazy" />
+              <figcaption className="px-5 py-3">
+                <span className="block text-sm font-semibold text-navy/80">The glomerulus — the filtering tuft where blood becomes urine-in-progress.</span>
+                <span className="mt-1 block text-[11px] text-navy/50">Public domain · Gray&apos;s Anatomy (1918) via Wikimedia Commons</span>
+              </figcaption>
+            </figure>
+            <figure className="overflow-hidden rounded-2xl border border-navy/10">
+              <Image src="/nephro/nephron.png" alt="Diagram of a nephron" width={1028} height={722} className="w-full object-cover" loading="lazy" />
+              <figcaption className="px-5 py-3">
+                <span className="block text-sm font-semibold text-navy/80">The nephron — follow filtrate from glomerulus through tubule to collecting duct.</span>
+                <span className="mt-1 block text-[11px] text-navy/50">Public domain · Gray&apos;s Anatomy (1918) via Wikimedia Commons</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
