@@ -52,6 +52,58 @@ export default async function MedicalEducationPage() {
           </div>
         </section>
 
+        <section id="nutrition" className="mt-14 scroll-mt-24 rounded-3xl border border-gold/40 bg-white p-6 md:p-8 shadow-card">
+          <SectionHeading eyebrow="Nutrition" title="Eat for your kidneys" description="Kenyan staples already fit kidney-friendly eating — the wins are in portions, salt and cooking method. Limits on potassium, phosphorus, protein and fluids are individual: confirm yours with your clinician or dietitian, especially in advanced CKD." />
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["/foods/ugali.jpg", 1280, 853, "A mound of ugali, Kenya's staple maize meal", "Ugali — the fist rule", "One fist-sized portion per meal; brown/wimbi blends add fibre. It is the canvas, not the main event.", "CC0 · safaritravelplus via Wikimedia Commons"],
+              ["/foods/ugali-sukuma.jpg", 576, 380, "Ugali served with sukuma wiki greens", "Sukuma wiki & greens", "Half the plate, cooked light with onion and tomato. Flavour with lemon and herbs so salt stays low.", "Paresh Jai · CC BY 2.0 via Wikimedia Commons"],
+              ["/foods/githeri.jpg", 1280, 853, "A bowl of githeri — maize and beans", "Githeri & beans", "Maize plus beans gives affordable protein and fibre. In advanced CKD, portion beans to your potassium plan.", "CC0 · safaritravelplus via Wikimedia Commons"],
+              ["/foods/tilapia.jpg", 1280, 956, "Grilled tilapia with banku and peppers", "Fish — tilapia & omena", "Lean protein for muscle and healing. Grill, boil or stew; deep-frying and salty soups undo the good.", "sshreeves · CC BY 2.0 via Wikimedia Commons"],
+            ].map(([src, w, h, alt, t, d, credit]) => (
+              <figure key={t as string} className="overflow-hidden rounded-2xl border border-navy/10 bg-white">
+                <Image src={src as string} alt={alt as string} width={w as number} height={h as number} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+                <figcaption className="px-4 py-3">
+                  <span className="block font-heading text-[15px] font-bold text-navy">{t}</span>
+                  <span className="mt-1 block text-[13px] leading-5 text-navy/65">{d}</span>
+                  <span className="mt-1 block text-[11px] text-navy/50">{credit}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-navy/10">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="bg-navy text-white font-heading text-xs uppercase tracking-wider">
+                  <th className="px-4 py-3">Watch</th>
+                  <th className="px-4 py-3">Rule of thumb</th>
+                  <th className="px-4 py-3">Kenyan-kitchen move</th>
+                </tr>
+              </thead>
+              <tbody className="text-navy/75">
+                {[
+                  ["Salt", "Below ~5 g salt (~2 g sodium) daily", "Season after cooking; kachumbari, lemon and pilipili instead of extra salt"],
+                  ["Potassium", "No blanket ban — limits are personal", "Boil-and-drain tubers if restricted; never self-restrict fruit without advice"],
+                  ["Protein", "Enough, not excess — dietitian-guided in CKD", "Beans, fish, eggs and milk in measured portions; giant nyama platters less often"],
+                  ["Phosphorus", "Cut colas and processed foods", "Fresh-cooked beats packaged; check labels on processed meats and drinks"],
+                  ["Fluids", "Drink to thirst unless restricted", "Pale-yellow urine is a good sign; heart/kidney restrictions are clinician-set"],
+                ].map(([n, r, m]) => (
+                  <tr key={n} className="border-t border-navy/10">
+                    <td className="px-4 py-3 font-bold text-navy">{n}</td>
+                    <td className="px-4 py-3">{r}</td>
+                    <td className="px-4 py-3">{m}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            {articles.filter((a) => ["diabetes-diet-kenyan-meal-planning", "hypertension-diet-dash-kenyan-foods"].includes(a.slug)).map((a) => (
+              <ArticleCard key={a.slug} article={a} />
+            ))}
+          </div>
+        </section>
+
         <section className="mt-12 rounded-3xl border border-gold/40 bg-white p-6 md:p-8 shadow-card">
           <SectionHeading eyebrow="Visual atlas" title="See what the lessons describe" description="Real nephrology diagrams: the microscopic filter and the unit it sits in. Study the picture, then read the lesson." />
           <div className="mt-6 grid gap-5 md:grid-cols-2">
