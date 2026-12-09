@@ -289,7 +289,7 @@ const db = {
       updatedAt: "2026-07-15T00:00:00.000Z",
       readMinutes: 8,
       featured: false,
-      coverImage: "",
+      coverImage: "/blog/dialysis-basics.jpg",
       videoUrl: "https://www.youtube.com/watch?v=SgBMoCArNak",
       videoCredit: "Alila Medical Media",
       seoTitle: "Dialysis Basics: Haemodialysis vs Peritoneal Dialysis | ED Kimemia",

@@ -34,22 +34,6 @@ export default async function BooksPage() {
 
         {/* Published */}
         <section>
-          <div className="rounded-3xl border border-gold/40 bg-gold-100/40 p-7">
-            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-gold-600">How buying works</p>
-            <ol className="mt-4 grid gap-4 md:grid-cols-3">
-              {[
-                ["1", "Pick your book", "Open any title for the full description, formats and checkout on its own page."],
-                ["2", "Pay with M-Pesa", "Enter your Safaricom number, approve the STK prompt on your phone with your PIN."],
-                ["3", "Receive & confirm", "Softcopy is sent to you; hardcopy ships to your location. Confirm on WhatsApp anytime."],
-              ].map(([n, t, d]) => (
-                <li key={t} className="rounded-2xl bg-white p-5 shadow-card">
-                  <span className="font-heading text-xl font-bold text-gold-600">{n}</span>
-                  <p className="mt-1 font-heading font-bold text-navy">{t}</p>
-                  <p className="mt-1 text-sm leading-6 text-navy/65">{d}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
           <div className="mt-10">
           <SectionHeading eyebrow="The shelf" title="Available now" description="Tap any book for details, WhatsApp ordering and M-Pesa checkout on its own page." />
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
