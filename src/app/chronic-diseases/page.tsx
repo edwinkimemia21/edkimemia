@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container, SectionHeading, Disclaimer, PageHero } from "@/components/ui";
 import { ArticleCard } from "@/components/cards";
 import { getPublishedArticles } from "@/lib/content";
@@ -41,35 +42,24 @@ export default async function ChronicDiseasesPage() {
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <section id="hypertension" className="scroll-mt-24 rounded-3xl border border-navy/10 bg-white p-8 shadow-card">
+          <Link href="/chronic-diseases/hypertension" className="card-hover rounded-3xl border border-navy/10 bg-white p-8 shadow-card block">
             <span className="inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-2xl bg-navy px-3 font-heading text-sm font-bold tracking-wider text-gold-200 ring-1 ring-gold/50">HTN</span>
-            <h2 className="mt-3 font-heading text-2xl font-bold">Hypertension</h2>
+            <h2 className="mt-3 font-heading text-2xl font-bold">Hypertension — full guide →</h2>
             <p className="mt-3 leading-7 text-navy/75">
-              High blood pressure damages kidney vessels over years; kidney disease then makes pressure harder to
-              control. Good control means correct measurement technique, salt awareness, activity, adherence to daily
-              therapy, and review of NSAIDs and pressor substances. Targets are individualised with your clinician —
-              especially with albuminuria, pregnancy plans or advanced CKD.
+              Thresholds, correct measurement, the two-way kidney loop, five daily pillars, resistant hypertension
+              and urgent red flags — the complete evidence-based guide.
             </p>
-            <ul className="mt-4 space-y-2 text-sm text-navy/70">
-              <li>• Use a validated cuff, correct size, seated rest before readings</li>
-              <li>• Track home + clinic readings; bring them to reviews</li>
-              <li>• Never start/stop BP medicines based on an article alone</li>
-            </ul>
-          </section>
-          <section id="diabetes" className="scroll-mt-24 rounded-3xl border border-navy/10 bg-white p-8 shadow-card">
+            <span className="mt-4 inline-block text-sm font-bold text-teal">Read the hypertension guide →</span>
+          </Link>
+          <Link href="/chronic-diseases/diabetes" className="card-hover rounded-3xl border border-navy/10 bg-white p-8 shadow-card block">
             <span className="inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-2xl bg-navy px-3 font-heading text-sm font-bold tracking-wider text-gold-200 ring-1 ring-gold/50">T2D</span>
-            <h2 className="mt-3 font-heading text-2xl font-bold">Diabetes</h2>
+            <h2 className="mt-3 font-heading text-2xl font-bold">Diabetes — full guide →</h2>
             <p className="mt-3 leading-7 text-navy/75">
-              Diabetes is the leading cause of CKD worldwide. Annual uACR + eGFR screening catches diabetic kidney
-              disease early, when glycaemic control, blood pressure control and clinician-guided therapy change the
-              trajectory. Heavy albuminuria, rapid eGFR fall or resistant hypertension warrant nephrology input.
+              Test bands, annual uACR + eGFR screening, Kenyan-plate eating, hypos, feet, heart, pregnancy and
+              urgent red flags — the complete evidence-based guide.
             </p>
-            <ul className="mt-4 space-y-2 text-sm text-navy/70">
-              <li>• Annual uACR + eGFR for everyone living with diabetes</li>
-              <li>• Steady glucose + pressure + lipid control protects kidneys</li>
-              <li>• Smoking cessation and weight care are kidney care</li>
-            </ul>
-          </section>
+            <span className="mt-4 inline-block text-sm font-bold text-teal">Read the diabetes guide →</span>
+          </Link>
         </div>
 
         <section className="mt-5 rounded-3xl bg-gradient-to-br from-navy to-teal-700 p-8 md:p-10 text-white">

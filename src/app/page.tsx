@@ -185,13 +185,13 @@ export default async function HomePage() {
               icon="heart"
               title="Hypertension & Kidney"
               description="The two-way relationship and what good control looks like."
-              href="/chronic-diseases#hypertension"
+              href="/chronic-diseases/hypertension"
             />
             <TopicCard
               icon="diabetes"
               title="Diabetes & Kidney"
               description="Screening with uACR + eGFR that saves kidneys."
-              href="/chronic-diseases#diabetes"
+              href="/chronic-diseases/diabetes"
             />
             <TopicCard
               icon="dialysis"
