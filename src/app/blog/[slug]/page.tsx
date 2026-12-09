@@ -20,6 +20,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticleBySlug(params.slug);
   if (!article) return { title: "Article not found" };
+  const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://edkimemia.co.ke";
+  const url = `${SITE_URL}/blog/${article.slug}`;
+  const ogImage = article.coverImage || "/og-cover.svg";
   return {
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.excerpt,
@@ -27,9 +30,17 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       type: "article",
       title: article.title,
       description: article.excerpt,
+      url,
       publishedTime: article.publishedAt || undefined,
       modifiedTime: article.updatedAt,
       tags: article.tags,
+      images: [{ url: ogImage, alt: article.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.excerpt,
+      images: [ogImage],
     },
   };
 }

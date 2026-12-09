@@ -31,7 +31,13 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       title: book.title,
       description: book.description,
       url: `${SITE_URL}/books/${book.id}`,
-      images: book.coverImage ? [{ url: book.coverImage, alt: `Cover of ${book.title}` }] : undefined,
+      images: book.coverImage ? [{ url: book.coverImage, alt: `Cover of ${book.title}` }] : [{ url: "/shelf.jpg", alt: "Books by ED Kimemia" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: book.title,
+      description: book.description,
+      images: book.coverImage ? [book.coverImage] : ["/shelf.jpg"],
     },
   };
 }

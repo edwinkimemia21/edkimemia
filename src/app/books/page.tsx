@@ -9,6 +9,19 @@ export const metadata: Metadata = {
   title: "Books",
   description:
     "Authored books by Edwin Kimemia (ED Kimemia) — buy softcopy KSh 499 or hardcopy KSh 999 + delivery via M-Pesa. The Night Resident, Healthy Living Simplified, The AI-Powered African, The Prevention Blueprint, Don't Wait Until You're Sick.",
+  openGraph: {
+    type: "website",
+    title: "Books by ED Kimemia",
+    description:
+      "Authored books by Edwin Kimemia — softcopy KSh 499, hardcopy KSh 999 + delivery via M-Pesa.",
+    images: [{ url: "/shelf.jpg", width: 1200, height: 630, alt: "Books by ED Kimemia" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Books by ED Kimemia",
+    description: "Authored books — softcopy & hardcopy via M-Pesa.",
+    images: ["/shelf.jpg"],
+  },
 };
 
 function yearLabel(year: string): string {
