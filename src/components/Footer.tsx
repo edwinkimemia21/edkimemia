@@ -77,6 +77,9 @@ export default function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
               ["/kidney-health", "Kidney Health"],
+              ["/nutrition", "Nutrition"],
+              ["/medicines", "Medicines & Habits"],
+              ["/complications", "Complications"],
               ["/medical-education", "Medical Education"],
               ["/chronic-diseases", "Chronic Diseases"],
               ["/blog", "Blog"],

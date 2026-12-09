@@ -36,6 +36,7 @@ export default async function AboutPage() {
             <aside className="mt-5 h-fit rounded-3xl bg-navy p-8 text-white">
               <p className="font-heading text-sm font-bold uppercase tracking-widest text-gold-200">At a glance</p>
             <ul className="mt-4 space-y-3 text-sm leading-6 text-white/80">
+              <li><strong className="text-white">Role:</strong> Registered Clinical Officer specialising in nephrology</li>
               <li><strong className="text-white">Focus:</strong> Clinical nephrology & kidney health</li>
               <li><strong className="text-white">Also:</strong> Hypertension, diabetes, cardio-kidney health</li>
               <li><strong className="text-white">Work:</strong> Medical education & research communication</li>
@@ -104,8 +105,7 @@ export default async function AboutPage() {
             ))}
           </ul>
           <p className="mt-6 text-sm text-navy/60">
-            Note: qualifications, appointments and publications on this site are listed only when verified. Placeholders
-            above are intentional and must not be read as claims.
+            Registered Clinical Officer specialising in nephrology. Nothing here claims a specialist physician title — educational content only, not medical advice.
           </p>
         </div>
       </Container>

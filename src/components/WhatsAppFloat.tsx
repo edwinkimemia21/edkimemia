@@ -29,7 +29,7 @@ function messageFor(pathname: string): { text: string; label: string } {
       label: "Ask about this article on WhatsApp",
     };
   }
-  if (pathname.startsWith("/kidney-health") || pathname.startsWith("/chronic-diseases") || pathname.startsWith("/medical-education")) {
+  if (pathname.startsWith("/kidney-health") || pathname.startsWith("/chronic-diseases") || pathname.startsWith("/medical-education") || pathname.startsWith("/nutrition") || pathname.startsWith("/medicines") || pathname.startsWith("/complications")) {
     return {
       text: "Hello ED Kimemia, I have a question about kidney health education on your site.",
       label: "Ask a kidney health question on WhatsApp",

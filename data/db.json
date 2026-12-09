@@ -8,11 +8,11 @@
   "biography": {
     "fullName": "ED Kimemia",
     "tagline": "Advancing Kidney Health Through Knowledge and Evidence.",
-    "intro": "Healthcare professional with a focused interest in clinical nephrology, kidney health, chronic disease management and medical education.",
+    "intro": "Registered Clinical Officer specialising in nephrology, focused on kidney health, hypertension, diabetes and medical education.",
     "bioLong": [
-      "ED Kimemia is a healthcare professional with a developing focus in clinical nephrology — the branch of medicine concerned with kidney health, fluid and electrolyte balance, hypertension, and the care of people living with acute and chronic kidney disease.",
+      "ED Kimemia is a Registered Clinical Officer specialising in nephrology — the branch of medicine concerned with kidney health, fluid and electrolyte balance, hypertension, and the care of people living with acute and chronic kidney disease.",
       "This website is a personal digital identity and learning hub: evidence-based explainers on kidney health, nephrology study notes and clinical pearls, and reflections on chronic disease care with relevance to Kenya and the wider African context.",
-      "Professional details on this page use placeholders where verification is pending. Qualifications, appointments and publications are only listed once verified — nothing here should be read as a claim to a specialist title that is not held."
+      "Content here is educational only and not medical advice. Qualifications and roles are stated as held — Registered Clinical Officer with a nephrology focus — with no claim to a specialist physician title."
     ],
     "interests": [
       {
@@ -34,24 +34,24 @@
     ],
     "training": [
       {
-        "period": "—",
-        "title": "[Clinical training — placeholder]",
-        "institution": "[Institution — to be confirmed]",
-        "detail": "Verified training history will be listed here. Placeholders are intentional to avoid fabrication."
+        "period": "Professional registration",
+        "title": "Registered Clinical Officer",
+        "institution": "Kenya",
+        "detail": "Registered Clinical Officer with clinical practice focused on nephrology and kidney health education."
       },
       {
-        "period": "—",
-        "title": "[Academic background — placeholder]",
-        "institution": "[University — to be confirmed]",
-        "detail": "Degrees and certifications appear here only once verified with primary sources."
+        "period": "Clinical focus",
+        "title": "Nephrology special interest",
+        "institution": "Kidney health, hypertension & diabetes",
+        "detail": "Kidney-focused clinical development: CKD and AKI concepts, kidney function tests, hypertension and diabetes care, dialysis principles and teaching."
       }
     ],
     "experience": [
       {
-        "period": "—",
-        "title": "[Professional experience — placeholder]",
-        "organisation": "[Organisation — to be confirmed]",
-        "detail": "Clinical and teaching roles will be listed here with verified dates."
+        "period": "Present",
+        "role": "Registered Clinical Officer — Nephrology focus",
+        "organisation": "Kenya",
+        "detail": "Kidney health education, hypertension and diabetes care, and evidence-based nephrology explainers for learners, clinicians and the public."
       }
     ],
     "researchInterests": [
@@ -217,7 +217,7 @@
       "updatedAt": "2026-06-20T00:00:00.000Z",
       "readMinutes": 4,
       "featured": false,
-      "coverImage": "/covers/kidney-function-tests-explained-egfr-acr.svg",
+      "coverImage": "/blog/kidney-function-tests.png",
       "videoUrl": "https://www.youtube.com/watch?v=OSNXwuvP910",
       "videoCredit": "National Kidney Foundation",
       "seoTitle": "Kidney Function Tests: eGFR, Creatinine, uACR | ED Kimemia",

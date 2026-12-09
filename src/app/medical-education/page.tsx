@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Container, SectionHeading, Disclaimer, PageHero } from "@/components/ui";
 import { ArticleCard } from "@/components/cards";
 import { getPublishedArticles } from "@/lib/content";
@@ -25,25 +26,7 @@ export default async function MedicalEducationPage() {
       />
       <Container className="pt-12 md:pt-14">
 
-        <div className="rounded-3xl border border-gold/40 bg-white p-8 shadow-card">
-          <SectionHeading eyebrow="Your learning path" title="How to use this library" />
-          <ol className="mt-6 grid gap-4 md:grid-cols-4">
-            {[
-              ["01", "Read a lesson", "Start with a structured explainer — CKD, AKI, tests, dialysis."],
-              ["02", "Study the pearl", "Lock in one bedside teaching point you can use tomorrow."],
-              ["03", "Walk a case", "Apply the framework to a de-identified teaching case."],
-              ["04", "Teach it forward", "Explain it to a colleague — the true test of understanding."],
-            ].map(([n, t, d]) => (
-              <li key={t} className="relative rounded-2xl bg-mist p-5">
-                <span className="font-heading text-2xl font-bold text-gold-600">{n}</span>
-                <p className="mt-2 font-heading font-bold text-navy">{t}</p>
-                <p className="mt-1 text-sm leading-6 text-navy/65">{d}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <section id="lessons" className="mt-12 scroll-mt-24">
+        <section id="lessons" className="mt-2 scroll-mt-24">
           <SectionHeading eyebrow="Lessons" title="Nephrology lessons" description="Structured explainers from CKD to dialysis." />
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {lessons.map((a) => (
@@ -52,54 +35,24 @@ export default async function MedicalEducationPage() {
           </div>
         </section>
 
-        <section id="nutrition" className="mt-14 scroll-mt-24 rounded-3xl border border-gold/40 bg-white p-6 md:p-8 shadow-card">
-          <SectionHeading eyebrow="Nutrition" title="Eat for your kidneys" description="Kenyan staples already fit kidney-friendly eating — the wins are in portions, salt and cooking method. Limits on potassium, phosphorus, protein and fluids are individual: confirm yours with your clinician or dietitian, especially in advanced CKD." />
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-12 rounded-3xl border border-gold/40 bg-gold-100/40 p-6 md:p-8 shadow-card">
+          <SectionHeading eyebrow="Go deeper" title="In-depth guides with photos" description="Full illustrated guides that live on their own pages — Kenyan food, medicines and habits, and CKD complications." />
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
             {[
-              ["/foods/ugali.jpg", 1280, 853, "A mound of ugali, Kenya's staple maize meal", "Ugali — the fist rule", "One fist-sized portion per meal; brown/wimbi blends add fibre. It is the canvas, not the main event.", "CC0 · safaritravelplus via Wikimedia Commons"],
-              ["/foods/ugali-sukuma.jpg", 576, 380, "Ugali served with sukuma wiki greens", "Sukuma wiki & greens", "Half the plate, cooked light with onion and tomato. Flavour with lemon and herbs so salt stays low.", "Paresh Jai · CC BY 2.0 via Wikimedia Commons"],
-              ["/foods/githeri.jpg", 1280, 853, "A bowl of githeri — maize and beans", "Githeri & beans", "Maize plus beans gives affordable protein and fibre. In advanced CKD, portion beans to your potassium plan.", "CC0 · safaritravelplus via Wikimedia Commons"],
-              ["/foods/tilapia.jpg", 1280, 956, "Grilled tilapia with banku and peppers", "Fish — tilapia & omena", "Lean protein for muscle and healing. Grill, boil or stew; deep-frying and salty soups undo the good.", "sshreeves · CC BY 2.0 via Wikimedia Commons"],
-            ].map(([src, w, h, alt, t, d, credit]) => (
-              <figure key={t as string} className="overflow-hidden rounded-2xl border border-navy/10 bg-white">
-                <Image src={src as string} alt={alt as string} width={w as number} height={h as number} className="aspect-[4/3] w-full object-cover" loading="lazy" />
-                <figcaption className="px-4 py-3">
-                  <span className="block font-heading text-[15px] font-bold text-navy">{t}</span>
-                  <span className="mt-1 block text-[13px] leading-5 text-navy/65">{d}</span>
-                  <span className="mt-1 block text-[11px] text-navy/50">{credit}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <div className="mt-6 overflow-hidden rounded-2xl border border-navy/10">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="bg-navy text-white font-heading text-xs uppercase tracking-wider">
-                  <th className="px-4 py-3">Watch</th>
-                  <th className="px-4 py-3">Rule of thumb</th>
-                  <th className="px-4 py-3">Kenyan-kitchen move</th>
-                </tr>
-              </thead>
-              <tbody className="text-navy/75">
-                {[
-                  ["Salt", "Below ~5 g salt (~2 g sodium) daily", "Season after cooking; kachumbari, lemon and pilipili instead of extra salt"],
-                  ["Potassium", "No blanket ban — limits are personal", "Boil-and-drain tubers if restricted; never self-restrict fruit without advice"],
-                  ["Protein", "Enough, not excess — dietitian-guided in CKD", "Beans, fish, eggs and milk in measured portions; giant nyama platters less often"],
-                  ["Phosphorus", "Cut colas and processed foods", "Fresh-cooked beats packaged; check labels on processed meats and drinks"],
-                  ["Fluids", "Drink to thirst unless restricted", "Pale-yellow urine is a good sign; heart/kidney restrictions are clinician-set"],
-                ].map(([n, r, m]) => (
-                  <tr key={n} className="border-t border-navy/10">
-                    <td className="px-4 py-3 font-bold text-navy">{n}</td>
-                    <td className="px-4 py-3">{r}</td>
-                    <td className="px-4 py-3">{m}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
-            {articles.filter((a) => ["diabetes-diet-kenyan-meal-planning", "hypertension-diet-dash-kenyan-foods"].includes(a.slug)).map((a) => (
-              <ArticleCard key={a.slug} article={a} />
+              ["/nutrition", "/foods/ugali.jpg", 1280, 853, "A mound of ugali", "Nutrition for kidneys", "Kenyan plate, salt, protein, fluids — with food photos."],
+              ["/medicines", "/habits/meds.jpg", 1280, 960, "Weekly pill organiser with tablets", "Medicines & habits", "NSAIDs, alcohol, smoking, miraa, herbs and safe adherence."],
+              ["/complications", "/nephro/heart.png", 600, 600, "Diagram of the human heart", "CKD complications", "Anaemia, bones, heart, potassium and uraemia explained."],
+            ].map(([href, src, w, h, alt, t, d]) => (
+              <Link key={href as string} href={href as string} className="card-hover group overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-card block">
+                <span className="block overflow-hidden">
+                  <Image src={src as string} alt={alt as string} width={w as number} height={h as number} className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
+                </span>
+                <span className="block p-5">
+                  <span className="block font-heading text-lg font-bold text-navy group-hover:text-teal-600">{t}</span>
+                  <span className="mt-1 block text-sm leading-6 text-navy/65">{d}</span>
+                  <span className="mt-3 inline-block text-sm font-bold text-teal">Open the guide →</span>
+                </span>
+              </Link>
             ))}
           </div>
         </section>

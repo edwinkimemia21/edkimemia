@@ -270,7 +270,7 @@ const db = {
       updatedAt: "2026-06-20T00:00:00.000Z",
       readMinutes: 7,
       featured: false,
-      coverImage: "",
+      coverImage: "/blog/kidney-function-tests.png",
       videoUrl: "https://www.youtube.com/watch?v=OSNXwuvP910",
       videoCredit: "National Kidney Foundation",
       seoTitle: "Kidney Function Tests: eGFR, Creatinine, uACR | ED Kimemia",

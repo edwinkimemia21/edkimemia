@@ -28,7 +28,7 @@ export default async function HomePage() {
         <Container className="relative grid gap-10 py-12 md:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="fade-up inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.18em] uppercase text-gold-200">
-              <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-gold" /> ED Kimemia · Nephrology Educator
+              <span aria-hidden className="inline-block h-2 w-2 rounded-full bg-gold" /> ED Kimemia · Registered Clinical Officer, Nephrology
             </p>
             <h1 className="fade-up fade-up-1 mt-6 font-heading text-4xl md:text-[3.4rem] font-bold tracking-tight leading-[1.08]">
               Advancing Kidney Health Through <span className="text-gold-200">Knowledge and Evidence.</span>
@@ -80,7 +80,7 @@ export default async function HomePage() {
               <div className="flex items-center justify-between gap-3 px-2 pt-5">
                 <div>
                   <p className="font-heading text-lg font-bold">ED Kimemia</p>
-                  <p className="text-sm text-white/70">Healthcare professional · Nephrology educator</p>
+                  <p className="text-sm text-white/70">Registered Clinical Officer · Nephrology focus</p>
                 </div>
               </div>
               <div className="relative -mt-10 mr-4 flex justify-end">
@@ -350,9 +350,9 @@ export default async function HomePage() {
             <h3 className="mt-3 font-heading text-2xl font-bold">Training, experience, direction</h3>
             <ol className="mt-6 space-y-4">
               {[
-                ["Academic background", "Verified degrees and certifications — listed once confirmed."],
-                ["Clinical training", "Kidney-focused clinical development and teaching."],
-                ["Education & research", "Nephrology explainers, pearls and Africa-relevant scholarship."],
+                ["Registered Clinical Officer", "Nephrology-focused kidney health practice in Kenya."],
+                ["Kidney, pressure & sugar", "CKD, AKI, hypertension and diabetes explainers for daily care."],
+                ["Education & research", "Pearls, cases and Africa-relevant scholarship."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 font-heading font-bold">
