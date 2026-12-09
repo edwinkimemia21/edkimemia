@@ -5,7 +5,7 @@ import type { Article } from "@/lib/types";
 export function ArticleCard({ article }: { article: Article }) {
   return (
     <Link
-      href={`/articles/${article.slug}`}
+      href={`/blog/${article.slug}`}
       className="card-hover group flex flex-col overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-card"
     >
       {article.coverImage ? (

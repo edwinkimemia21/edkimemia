@@ -4,7 +4,7 @@ import { readDb } from "@/lib/store";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://edkimemia.co.ke";
-  const staticPages = ["", "/about", "/kidney-health", "/medical-education", "/chronic-diseases", "/books", "/consult", "/articles", "/links", "/contact", "/privacy-policy", "/terms", "/disclaimer"];
+  const staticPages = ["", "/about", "/kidney-health", "/medical-education", "/chronic-diseases", "/books", "/consult", "/blog", "/links", "/contact", "/privacy-policy", "/terms", "/disclaimer"];
   const articles = await getPublishedArticles();
   const db = await readDb();
   const books = (db.books || []).filter((b) => b.status === "published");
@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: p === "" ? 1 : 0.8,
     })),
     ...articles.map((a) => ({
-      url: `${base}/articles/${a.slug}`,
+      url: `${base}/blog/${a.slug}`,
       lastModified: new Date(a.updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,

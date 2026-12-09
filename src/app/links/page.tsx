@@ -59,9 +59,9 @@ const LINKS: { href: string; external?: boolean; icon: keyof typeof PATHS; title
     style: "bg-white text-navy border-navy/15 hover:border-teal",
   },
   {
-    href: "/articles",
+    href: "/blog",
     icon: "doc",
-    title: "Read the articles",
+    title: "Read the blog",
     sub: "56 evidence-based kidney health explainers",
     style: "bg-white text-navy border-navy/15 hover:border-teal",
   },

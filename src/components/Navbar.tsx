@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { href: "/kidney-health", label: "Kidney Health" },
   { href: "/medical-education", label: "Medical Education" },
   { href: "/chronic-diseases", label: "Chronic Diseases" },
-  { href: "/articles", label: "Blog" },
+  { href: "/blog", label: "Blog" },
   { href: "/books", label: "Books" },
 ];
 

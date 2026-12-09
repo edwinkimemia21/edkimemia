@@ -10,7 +10,7 @@ export default function NotFound() {
         <p className="mt-3 text-navy/65">The page you’re looking for doesn’t exist or has moved.</p>
         <div className="mt-6 flex justify-center gap-3">
           <Link href="/" className="rounded-full bg-navy px-6 py-3 text-sm font-bold text-white">Home</Link>
-          <Link href="/articles" className="rounded-full border border-navy/15 bg-white px-6 py-3 text-sm font-bold">Articles</Link>
+          <Link href="/blog" className="rounded-full border border-navy/15 bg-white px-6 py-3 text-sm font-bold">Blog</Link>
         </div>
       </Container>
     </div>

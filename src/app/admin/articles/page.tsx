@@ -1,8 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { Article, Category } from "@/lib/types";
 import { emptyArticle, inputCls, slugify, StatusPill, useAdmin } from "../admin-shared";
+
+const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
 export default function AdminArticlesPage() {
   const { db, save, saving } = useAdmin();
@@ -84,7 +87,7 @@ export default function AdminArticlesPage() {
             </div>
             <div className="flex gap-2">
               <button onClick={() => setEditing({ ...a, references: a.references || [], tags: a.tags || [] })} className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-bold">Edit</button>
-              <a href={a.status === "published" ? `/articles/${a.slug}` : "#"} target="_blank" className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-bold">View</a>
+              <a href={a.status === "published" ? `/blog/${a.slug}` : "#"} target="_blank" className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-bold">View</a>
               <button
                 onClick={() => {
                   if (!confirm(`Delete “${a.title}”?`)) return;
@@ -158,10 +161,19 @@ function ArticleEditor({
         <label className="block font-heading text-sm font-bold">SEO description<input value={article.seoDescription || ""} onChange={(e) => set({ seoDescription: e.target.value })} className={inputCls} /></label>
       </div>
       <label className="block font-heading text-sm font-bold">References (one per line)<textarea value={(article.references || []).join("\n")} onChange={(e) => set({ references: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) })} rows={3} className={inputCls} /></label>
-      <label className="block font-heading text-sm font-bold">
-        Body — use blank lines between paragraphs, <code>## Heading</code> for sections, <code>- item</code> for bullets
-        <textarea value={article.body} onChange={(e) => set({ body: e.target.value })} rows={14} className={`${inputCls} font-body`} />
-      </label>
+      <div className="block font-heading text-sm font-bold">
+        Body — rich text editor (headings, bold, lists, links, quotes, tables)
+        <div data-color-mode="light" className="mt-1.5">
+          <MDEditor
+            value={article.body}
+            onChange={(v) => set({ body: v || "" })}
+            height={420}
+            preview="live"
+            hideToolbar={false}
+            visibleDragbar={false}
+          />
+        </div>
+      </div>
       <p className="text-sm text-navy/55">Word count: <strong>{article.body.trim() ? article.body.trim().split(/\s+/).length : 0}</strong> (AdSense needs 500+)</p>
       <div className="flex gap-2">
         <button onClick={onSave} disabled={saving} className="rounded-full bg-teal px-8 py-3.5 font-heading text-sm font-bold text-white disabled:opacity-50">{saving ? "Saving…" : "Save article"}</button>

@@ -23,7 +23,7 @@ function messageFor(pathname: string): { text: string; label: string } {
       label: "Chat on WhatsApp: 0729 396 174",
     };
   }
-  if (pathname.startsWith("/articles")) {
+  if (pathname.startsWith("/blog")) {
     return {
       text: "Hello ED Kimemia, I read an article on edkimemia.co.ke and have a follow-up question.",
       label: "Ask about this article on WhatsApp",

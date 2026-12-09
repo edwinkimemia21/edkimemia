@@ -108,7 +108,7 @@ export default async function BooksPage() {
             })}
           </div>
           <p className="mt-6 text-sm text-navy/60">
-            Prefer free reading? <Link href="/articles" className="font-bold text-teal underline">Browse articles →</Link>
+            Prefer free reading? <Link href="/blog" className="font-bold text-teal underline">Browse the blog →</Link>
           </p>
           </div>
         </section>

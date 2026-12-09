@@ -23,6 +23,12 @@ body {
 .prose-med h2 {
   @apply font-heading text-2xl md:text-[1.7rem] font-bold text-navy mt-10 mb-4 tracking-tight;
 }
+.prose-med h3 {
+  @apply font-heading text-xl font-bold text-navy mt-8 mb-3 tracking-tight;
+}
+.prose-med h4 {
+  @apply font-heading text-lg font-bold text-navy mt-6 mb-2;
+}
 .prose-med p {
   @apply text-[1.05rem] leading-8 text-navy/80 mb-5;
 }
@@ -31,6 +37,45 @@ body {
 }
 .prose-med ol {
   @apply list-decimal pl-6 space-y-2 text-navy/80 leading-7 mb-6;
+}
+.prose-med li {
+  @apply text-[1.02rem];
+}
+.prose-med a {
+  @apply font-bold text-teal underline underline-offset-2 hover:text-teal-600;
+}
+.prose-med strong {
+  @apply font-bold text-navy;
+}
+.prose-med blockquote {
+  @apply border-l-4 border-gold bg-gold-100/40 rounded-r-2xl px-5 py-4 my-6 text-navy/80 italic leading-7;
+}
+.prose-med blockquote p {
+  @apply mb-0;
+}
+.prose-med img {
+  @apply rounded-2xl shadow-card my-6 w-full;
+}
+.prose-med hr {
+  @apply my-8 border-navy/10;
+}
+.prose-med table {
+  @apply w-full my-6 text-sm border-collapse;
+}
+.prose-med th {
+  @apply bg-navy text-white font-heading text-xs uppercase tracking-wider px-4 py-3 text-left;
+}
+.prose-med td {
+  @apply border border-navy/10 px-4 py-2.5 text-navy/80;
+}
+.prose-med code {
+  @apply bg-mist border border-navy/10 rounded px-1.5 py-0.5 text-sm text-teal-700;
+}
+.prose-med pre {
+  @apply bg-navy-900 text-white/90 rounded-2xl p-5 my-6 overflow-x-auto text-sm leading-6;
+}
+.prose-med pre code {
+  @apply bg-transparent border-0 p-0 text-inherit;
 }
 
 .card-hover {

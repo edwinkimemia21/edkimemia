@@ -79,7 +79,7 @@ export default function Footer() {
               ["/kidney-health", "Kidney Health"],
               ["/medical-education", "Medical Education"],
               ["/chronic-diseases", "Chronic Diseases"],
-              ["/articles", "Blog & Articles"],
+              ["/blog", "Blog"],
               ["/about", "About ED Kimemia"],
             ].map(([href, label]) => (
               <li key={href}>

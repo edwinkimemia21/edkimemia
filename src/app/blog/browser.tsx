@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArticleCard } from "@/components/cards";
 import type { Article, Category } from "@/lib/types";
 
-export default function ArticlesBrowser({ articles, categories }: { articles: Article[]; categories: Category[] }) {
+export default function BlogBrowser({ articles, categories }: { articles: Article[]; categories: Category[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("all");
 
@@ -76,7 +76,7 @@ export default function ArticlesBrowser({ articles, categories }: { articles: Ar
       {/* Featured article */}
       {featured && (
         <Link
-          href={`/articles/${featured.slug}`}
+          href={`/blog/${featured.slug}`}
           className="card-hover group mt-8 grid overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-card md:grid-cols-2"
         >
           <span className="relative block min-h-[240px] overflow-hidden bg-mist">

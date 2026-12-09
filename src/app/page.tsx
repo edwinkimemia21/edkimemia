@@ -173,13 +173,13 @@ export default async function HomePage() {
               icon="aki"
               title="Acute Kidney Injury"
               description="A bedside framework: obstruction, perfusion, intrinsic injury."
-              href="/articles/aki-clinical-pearl-prerenal-intrinsic-postrenal"
+              href="/blog/aki-clinical-pearl-prerenal-intrinsic-postrenal"
             />
             <TopicCard
               icon="lab"
               title="Kidney Function Tests"
               description="Creatinine, eGFR, uACR and urinalysis — explained clearly."
-              href="/articles/kidney-function-tests-explained-egfr-acr"
+              href="/blog/kidney-function-tests-explained-egfr-acr"
             />
             <TopicCard
               icon="heart"
@@ -296,7 +296,7 @@ export default async function HomePage() {
               </h2>
             </div>
             <Link
-              href="/articles"
+              href="/blog"
               className="rounded-full border border-white/20 px-6 py-3 text-sm font-bold hover:bg-white hover:text-navy transition-all"
             >
               Browse all articles →
@@ -328,7 +328,7 @@ export default async function HomePage() {
             <ul className="mt-5 space-y-3">
               {articles.slice(0, 3).map((a) => (
                 <li key={a.slug} className="rounded-2xl bg-mist p-4 text-sm">
-                  <Link href={`/articles/${a.slug}`} className="font-bold text-navy hover:text-teal-600">
+                  <Link href={`/blog/${a.slug}`} className="font-bold text-navy hover:text-teal-600">
                     {a.title}
                   </Link>
                   <p className="text-navy/60">
@@ -338,7 +338,7 @@ export default async function HomePage() {
               ))}
             </ul>
             <div className="mt-5">
-              <ButtonLink href="/articles" variant="ghost">
+              <ButtonLink href="/blog" variant="ghost">
                 Browse all articles →
               </ButtonLink>
             </div>

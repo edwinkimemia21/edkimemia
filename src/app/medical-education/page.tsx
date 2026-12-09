@@ -83,7 +83,7 @@ export default async function MedicalEducationPage() {
           />
           {cases.length === 0 ? (
             <div className="mt-6 rounded-3xl border border-dashed border-navy/20 bg-white p-10 text-center text-navy/60">
-              Teaching cases will be published here. Check the <a href="/articles" className="font-bold text-teal underline">articles library</a> in
+              Teaching cases will be published here. Check the <a href="/blog" className="font-bold text-teal underline">blog library</a> in
               the meantime.
             </div>
           ) : (

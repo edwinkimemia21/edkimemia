@@ -18,7 +18,7 @@ export function RelatedReading({ articles }: { articles: Article[] }) {
       <ul className="mt-4 space-y-4">
         {articles.map((a) => (
           <li key={a.slug}>
-            <Link href={`/articles/${a.slug}`} className="group block">
+            <Link href={`/blog/${a.slug}`} className="group block">
               <span className="text-[11px] font-bold uppercase tracking-wider text-navy/50">
                 {a.category.replace(/-/g, " ")} · {a.readMinutes} min
               </span>
@@ -29,7 +29,7 @@ export function RelatedReading({ articles }: { articles: Article[] }) {
           </li>
         ))}
       </ul>
-      <Link href="/articles" className="mt-4 inline-block text-sm font-bold text-teal underline">
+      <Link href="/blog" className="mt-4 inline-block text-sm font-bold text-teal underline">
         Browse all articles →
       </Link>
     </section>

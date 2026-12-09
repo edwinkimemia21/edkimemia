@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
 import { Container, Disclaimer } from "@/components/ui";
 import ShareButtons from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/cards";
@@ -33,32 +34,22 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-function renderBody(body: string) {
-  // Minimal markdown-lite: ## headings, - bullets, paragraphs, **bold**
-  const blocks = body.split(/\n\s*\n/);
-  return blocks.map((block, i) => {
-    const t = block.trim();
-    if (t.startsWith("## ")) {
-      return <h2 key={i}>{t.replace(/^##\s*/, "")}</h2>;
-    }
-    if (t.split("\n").every((l) => l.trim().startsWith("- "))) {
-      return (
-        <ul key={i}>
-          {t.split("\n").map((l, j) => (
-            <li key={j}>{l.replace(/^-\s*/, "")}</li>
-          ))}
-        </ul>
-      );
-    }
-    // inline bold
-    const parts = t.split(/(\*\*[^*]+\*\*)/g).map((chunk, k) => {
-      if (chunk.startsWith("**") && chunk.endsWith("**")) {
-        return <strong key={k}>{chunk.slice(2, -2)}</strong>;
-      }
-      return <span key={k}>{chunk}</span>;
-    });
-    return <p key={i}>{parts}</p>;
-  });
+function Md({ text }: { text: string }) {
+  // Full markdown rendering (headings, bold, lists, links, quotes, tables, images).
+  // Raw HTML is not rendered — react-markdown escapes it by default, keeping posts safe.
+  return (
+    <ReactMarkdown
+      components={{
+        a: ({ href, children }) => (
+          <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel={href?.startsWith("http") ? "noreferrer noopener" : undefined}>
+            {children}
+          </a>
+        ),
+      }}
+    >
+      {text}
+    </ReactMarkdown>
+  );
 }
 
 function VideoEmbed({ url, credit, title }: { url: string; credit?: string; title: string }) {
@@ -108,14 +99,14 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   ].slice(0, 3);
   const recent = more.slice(0, 3);
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://edkimemia.co.ke";
-  const canonical = `${SITE_URL}/articles/${article.slug}`;
+  const canonical = `${SITE_URL}/blog/${article.slug}`;
 
   return (
     <article className="py-14 md:py-20">
       <Container>
         <nav className="text-sm text-navy/55" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-teal">Home</Link> /{" "}
-          <Link href="/articles" className="hover:text-teal">Articles</Link> /{" "}
+          <Link href="/blog" className="hover:text-teal">Blog</Link> /{" "}
           <span className="text-navy font-semibold">{article.title}</span>
         </nav>
 
@@ -131,7 +122,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
           <h1 className="mt-4 font-heading text-4xl md:text-5xl font-bold tracking-tight leading-tight">{article.title}</h1>
           <p className="mt-4 text-lg leading-8 text-navy/70">{article.excerpt}</p>
           <div className="mt-5">
-            <ShareButtons title={article.title} path={`/articles/${article.slug}`} />
+            <ShareButtons title={article.title} path={`/blog/${article.slug}`} />
           </div>
           <div className="mt-5 flex items-center gap-4 rounded-2xl border border-navy/10 bg-white p-4 shadow-card">
             <Image
@@ -180,11 +171,11 @@ export default async function ArticlePage({ params }: { params: { slug: string }
             const tail = blocks.slice(mid).join("\n\n");
             return (
               <>
-                {renderBody(head)}
+                <Md text={head} />
                 {article.videoUrl ? (
                   <VideoEmbed url={article.videoUrl} credit={article.videoCredit} title={article.title} />
                 ) : null}
-                {tail ? renderBody(tail) : null}
+                {tail ? <Md text={tail} /> : null}
               </>
             );
           })()}
@@ -202,7 +193,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         )}
 
         <div className="mt-8">
-          <ShareButtons title={article.title} path={`/articles/${article.slug}`} />
+          <ShareButtons title={article.title} path={`/blog/${article.slug}`} />
         </div>
 
         <div className="mt-8">
