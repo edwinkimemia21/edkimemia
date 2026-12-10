@@ -7,7 +7,27 @@ import { useAdmin } from "../admin-shared";
 export default function AdminBooksPage() {
   const { db, save } = useAdmin();
   const [books, setBooks] = useState<Book[]>(db.books || []);
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [uploadErr, setUploadErr] = useState("");
   const input = "rounded-xl border border-navy/15 px-3 py-2 text-sm w-full";
+
+  async function uploadPdf(bookId: string, file: File) {
+    setUploading(bookId);
+    setUploadErr("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("bookId", bookId);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || "Upload failed.");
+      setBooks(books.map((b) => (b.id === bookId ? { ...b, pdfUrl: j.url } : b)));
+    } catch (e) {
+      setUploadErr(e instanceof Error ? e.message : "Upload failed.");
+    } finally {
+      setUploading(null);
+    }
+  }
 
   return (
     <div>
@@ -44,6 +64,22 @@ export default function AdminBooksPage() {
               </label>
             </div>
             <input value={b.link || ""} onChange={(e) => { const n = [...books]; n[i] = { ...b, link: e.target.value }; setBooks(n); }} className={input} placeholder="Publisher / retailer link" />
+            <div className="grid gap-2 rounded-xl border border-teal-200 bg-teal-50/50 p-3">
+              <label className="text-xs font-bold text-teal-800">Softcopy PDF {b.pdfUrl ? "✓ uploaded" : "(none yet)"}
+                <input value={b.pdfUrl || ""} onChange={(e) => { const n = [...books]; n[i] = { ...b, pdfUrl: e.target.value }; setBooks(n); }} className={`${input} mt-1 bg-white`} placeholder="/uploads/book.pdf — auto-filled after upload" />
+              </label>
+              <label className="text-xs font-bold text-teal-800">Upload PDF for this book
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  disabled={uploading === b.id}
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadPdf(b.id, f); e.target.value = ""; }}
+                  className="mt-1 block w-full text-xs font-medium"
+                />
+              </label>
+              {uploading === b.id && <p className="text-xs text-teal-700">Uploading PDF…</p>}
+              <p className="text-[11px] leading-4 text-teal-900/70">Delivered automatically after a successful softcopy M-Pesa payment. Keep under ~4MB for Vercel. Remember to Save books.</p>
+            </div>
             <button onClick={() => setBooks(books.filter((_, j) => j !== i))} className="self-start text-xs font-bold text-red-700">Remove</button>
           </li>
         ))}
@@ -52,6 +88,7 @@ export default function AdminBooksPage() {
         <button onClick={() => setBooks([...books, { id: `book-${Date.now()}`, title: "", description: "", status: "forthcoming", year: "" }])} className="rounded-full border border-navy/15 px-5 py-2.5 text-sm font-bold">+ Add</button>
         <button onClick={() => save({ ...db, books: books.filter((b) => b.title.trim()) })} className="rounded-full bg-teal px-5 py-2.5 text-sm font-bold text-white">Save books</button>
       </div>
+      {uploadErr && <p className="mt-3 text-sm text-red-700" role="alert">{uploadErr}</p>}
     </div>
   );
 }

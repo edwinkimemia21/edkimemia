@@ -39,6 +39,8 @@ export interface Book {
   subtitle?: string;
   description: string;
   coverImage?: string;
+  /** Softcopy PDF file URL (e.g. /uploads/xxx.pdf). Set from Admin → Books. Served only after verified M-Pesa payment. */
+  pdfUrl?: string;
   /** All books listed here are authored by ED Kimemia. Nothing is shown as published until confirmed. */
   status: "forthcoming" | "published";
   year: string;

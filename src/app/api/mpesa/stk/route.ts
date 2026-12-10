@@ -84,7 +84,26 @@ export async function POST(req: Request) {
     order.status = "pending";
     order.checkoutRequestID = stk.CheckoutRequestID;
     order.merchantRequestID = stk.MerchantRequestID;
-    // Best-effort persistence: Vercel's filesystem is ephemeral/read-only,
+    // Durable persistence: Postgres first (survives Vercel), file as fallback.
+    try {
+      const { hasDatabase, insertOrder } = await import("@/lib/postgres");
+      if (hasDatabase()) {
+        await insertOrder({
+          id: order.id,
+          bookId: order.bookId,
+          format: order.format,
+          amount: order.amount,
+          phone: order.phone,
+          name: order.name,
+          location: order.location,
+          checkoutRequestID: order.checkoutRequestID,
+          merchantRequestID: order.merchantRequestID,
+        });
+      }
+    } catch (e) {
+      console.warn("Order Postgres save failed:", e);
+    }
+    // Best-effort file persistence: Vercel's filesystem is ephemeral/read-only,
     // so never fail the payment if the local JSON write fails.
     try {
       const orders = await readOrders();
@@ -98,6 +117,7 @@ export async function POST(req: Request) {
       ok: true,
       message: `M-Pesa prompt sent to ${phone}. Enter your PIN to pay KSh ${amount.toLocaleString()}.`,
       orderId: order.id,
+      checkoutRequestID: order.checkoutRequestID,
     });
   } catch (e) {
     console.error("STK push failed:", e);

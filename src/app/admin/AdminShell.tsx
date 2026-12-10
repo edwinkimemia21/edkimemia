@@ -8,6 +8,7 @@ import { Ctx } from "./admin-shared";
 
 const NAV = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/orders", label: "Orders" },
   { href: "/admin/articles", label: "Articles" },
   { href: "/admin/books", label: "Books" },
   { href: "/admin/categories", label: "Categories" },
@@ -20,6 +21,7 @@ const NAV = [
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,13 +57,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     const res = await fetch("/api/admin/session", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ email, password }),
     });
     setBusy(false);
     if (!res.ok) {
-      setLoginError("Incorrect password. Try again.");
+      setLoginError("Incorrect email or password. Try again.");
       return;
     }
+    setEmail("");
     setPassword("");
     await load();
   }
@@ -111,6 +114,17 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             <p className="mt-1 text-sm text-white/70">Sign in to manage articles, books and site content.</p>
           </div>
           <form onSubmit={login} className="grid gap-4 p-8">
+            <label className="block">
+              <span className="font-heading text-sm font-bold">Admin email</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="username"
+                className="mt-2 w-full rounded-2xl border border-navy/15 bg-mist px-5 py-3.5"
+              />
+            </label>
             <label className="block">
               <span className="font-heading text-sm font-bold">Admin password</span>
               <span className="relative mt-2 block">

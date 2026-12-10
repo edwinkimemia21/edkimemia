@@ -26,10 +26,10 @@ export default function AdminMediaPage() {
 
   return (
     <div>
-      <h2 className="font-heading text-xl font-bold">Image uploads</h2>
-      <p className="text-sm text-navy/60">PNG, JPEG, WEBP, GIF, SVG · max 5MB · stored in <code>/public/uploads</code>. Paste the URL into an article cover or book cover on its own page.</p>
+      <h2 className="font-heading text-xl font-bold">File uploads</h2>
+      <p className="text-sm text-navy/60">Images: PNG, JPEG, WEBP, GIF, SVG · max 5MB · stored in <code>/public/uploads</code>. PDFs: max 20MB (keep under ~4MB for Vercel) · stored durably for paid softcopy delivery. For book PDFs prefer Admin → Books → Upload PDF so the file is linked to the book.</p>
       <form onSubmit={upload} className="mt-4 flex flex-wrap gap-3">
-        <input type="file" name="file" accept="image/*" required className="rounded-2xl border border-navy/15 bg-mist px-4 py-3 text-sm" />
+        <input type="file" name="file" accept="image/*,application/pdf" required className="rounded-2xl border border-navy/15 bg-mist px-4 py-3 text-sm" />
         <button disabled={busy} className="rounded-full bg-teal px-6 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? "Uploading…" : "Upload"}</button>
       </form>
       {err && <p className="mt-3 text-sm text-red-700" role="alert">{err}</p>}

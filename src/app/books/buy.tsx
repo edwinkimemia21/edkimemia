@@ -18,8 +18,14 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
   const [location, setLocation] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [orderId, setOrderId] = useState("");
+  const [payStatus, setPayStatus] = useState<"pending" | "paid" | "failed" | "unknown">("unknown");
 
   const amount = format === "soft" ? book.softPrice : book.hardPrice + book.deliveryFee;
+  const downloadUrl =
+    orderId && payStatus === "paid" && format === "soft"
+      ? `/api/books/download?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
+      : "";
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
@@ -35,9 +41,30 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
       if (!res.ok) throw new Error(json.error || "Payment failed.");
       setState("done");
       setMessage(json.message);
+      if (json.orderId) {
+        setOrderId(json.orderId);
+        setPayStatus("pending");
+        pollStatus(json.orderId);
+      }
     } catch (err: unknown) {
       setState("error");
       setMessage(err instanceof Error ? err.message : "Payment failed.");
+    }
+  }
+
+  async function pollStatus(id: string) {
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 4000));
+      try {
+        const res = await fetch(`/api/mpesa/status?orderId=${encodeURIComponent(id)}`);
+        const j = await res.json();
+        if (j.status === "paid" || j.status === "failed") {
+          setPayStatus(j.status);
+          return;
+        }
+      } catch {
+        // keep polling
+      }
     }
   }
 
@@ -47,6 +74,21 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
         <div className="rounded-2xl bg-teal-50 border border-teal-100 p-5 text-center">
           <p className="font-heading text-lg font-bold text-navy">Prompt sent ✓</p>
           <p className="mt-2 text-sm text-navy/70">{message}</p>
+          {format === "soft" && payStatus === "pending" && (
+            <p className="mt-3 text-sm font-bold text-teal-700">Waiting for M-Pesa confirmation… enter your PIN. This page updates automatically.</p>
+          )}
+          {format === "soft" && payStatus === "paid" && downloadUrl && (
+            <div className="mt-4 rounded-2xl bg-white border border-teal-200 p-4">
+              <p className="font-heading font-bold text-teal-700">Payment confirmed ✓</p>
+              <a href={downloadUrl} className="mt-3 inline-block rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white">
+                Download PDF now
+              </a>
+              <p className="mt-2 text-xs text-navy/55">Link is tied to {phone} for this order.</p>
+            </div>
+          )}
+          {payStatus === "failed" && (
+            <p className="mt-3 text-sm font-bold text-red-700">Payment failed or was cancelled. Try again or order on WhatsApp.</p>
+          )}
           <div className="mt-4 flex flex-wrap gap-2 justify-center">
             {!inline && (
               <button onClick={() => setOpen(false)} className="rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white">Done</button>
@@ -68,7 +110,7 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
               <button
                 key={f}
                 type="button"
-                onClick={() => setFormat(f)}
+                onClick={() => { setFormat(f); setPayStatus("unknown"); setOrderId(""); }}
                 className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
                   format === f ? "border-gold bg-gold-100/50" : "border-navy/10 bg-mist"
                 }`}
@@ -134,6 +176,8 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
           setOpen(true);
           setState("idle");
           setMessage("");
+          setOrderId("");
+          setPayStatus("unknown");
         }}
         className="mt-3 w-full rounded-full bg-navy px-5 py-3 font-heading text-sm font-bold text-white hover:bg-navy-700"
       >

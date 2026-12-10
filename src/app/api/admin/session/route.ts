@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
-import { checkPassword, buildSessionCookie, destroySessionCookie } from "@/lib/auth";
+import { checkCredentials, buildSessionCookie, destroySessionCookie } from "@/lib/auth";
 
 export async function POST(req: Request) {
   let password = "";
+  let email = "";
   try {
     const body = await req.json();
     password = String(body.password || "");
+    email = String(body.email || "");
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
-  if (!password || !checkPassword(password)) {
-    return NextResponse.json({ error: "Incorrect password." }, { status: 401 });
+  if (!password || !checkCredentials(email, password)) {
+    return NextResponse.json({ error: "Incorrect email or password." }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true });
   res.headers.set("Set-Cookie", buildSessionCookie());

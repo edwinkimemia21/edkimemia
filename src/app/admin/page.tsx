@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAdmin } from "./admin-shared";
 
 const SECTIONS = [
+  { href: "/admin/orders", title: "Orders", desc: "M-Pesa payments, receipts and softcopy delivery status." },
   { href: "/admin/articles", title: "Articles", desc: "Write, edit, publish and feature blog posts with covers and video." },
   { href: "/admin/books", title: "Books", desc: "Manage titles, covers, prices and M-Pesa checkout details." },
   { href: "/admin/categories", title: "Categories", desc: "Organise the library topics shown on the articles page." },

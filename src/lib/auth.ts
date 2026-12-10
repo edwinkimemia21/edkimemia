@@ -50,6 +50,10 @@ export function destroySessionCookie(): string {
   return `${COOKIE}=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax`;
 }
 
+export function getAdminEmail(): string {
+  return (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+}
+
 export function checkPassword(input: string): boolean {
   const expected = process.env.ADMIN_PASSWORD || "change-me-to-a-strong-password";
   const a = Buffer.from(input);
@@ -57,4 +61,15 @@ export function checkPassword(input: string): boolean {
   // timing-safe compare only when lengths match
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
+}
+
+/**
+ * Email + password check. When ADMIN_EMAIL is set, the email must match
+ * (case-insensitive); otherwise any email is accepted for backward
+ * compatibility with password-only logins.
+ */
+export function checkCredentials(email: string, password: string): boolean {
+  const requiredEmail = getAdminEmail();
+  if (requiredEmail && email.trim().toLowerCase() !== requiredEmail) return false;
+  return checkPassword(password);
 }

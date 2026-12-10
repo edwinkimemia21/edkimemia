@@ -52,6 +52,13 @@ export async function POST(req: Request) {
         // Vercel filesystem is ephemeral — log only, still acknowledge.
       }
     }
+    // Durable status in Postgres (source of truth for downloads).
+    try {
+      const { updateOrderByCheckout } = await import("@/lib/postgres");
+      await updateOrderByCheckout(checkoutId, resultCode === 0 ? "paid" : "failed", receipt);
+    } catch (e) {
+      console.warn("Order Postgres update failed:", e);
+    }
     console.log("M-Pesa callback:", checkoutId, resultCode === 0 ? "PAID" : "FAILED", receipt);
   } catch (e) {
     console.error("callback handling failed", e);
