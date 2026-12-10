@@ -1,31 +1,43 @@
 "use client";
 
-import { useState } from "react";
-import type { Category } from "@/lib/types";
+import Link from "next/link";
 import { useAdmin } from "../admin-shared";
 
 export default function AdminCategoriesPage() {
   const { db, save } = useAdmin();
-  const [cats, setCats] = useState<Category[]>(db.categories);
+  const cats = db.categories;
 
   return (
     <div>
-      <h2 className="font-heading text-xl font-bold">Categories</h2>
-      <p className="text-sm text-navy/60">Topics shown as filter pills on the articles page. Changing a slug orphans articles in that category.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-bold">Categories ({cats.length})</h2>
+          <p className="text-sm text-navy/60">Topics shown as filter pills on the articles page. Changing a slug orphans articles in that category.</p>
+        </div>
+        <Link href="/admin/categories/new" className="rounded-full bg-teal px-5 py-2 text-sm font-bold text-white hover:bg-teal-600">+ New category</Link>
+      </div>
       <ul className="mt-4 space-y-3">
-        {cats.map((c, i) => (
-          <li key={c.slug + i} className="grid gap-2 rounded-2xl bg-mist p-4 sm:grid-cols-[180px_1fr_1fr_auto]">
-            <input value={c.slug} onChange={(e) => { const n = [...cats]; n[i] = { ...c, slug: e.target.value }; setCats(n); }} className="rounded-xl border border-navy/15 px-3 py-2 text-sm" placeholder="slug" />
-            <input value={c.name} onChange={(e) => { const n = [...cats]; n[i] = { ...c, name: e.target.value }; setCats(n); }} className="rounded-xl border border-navy/15 px-3 py-2 text-sm" placeholder="Name" />
-            <input value={c.description} onChange={(e) => { const n = [...cats]; n[i] = { ...c, description: e.target.value }; setCats(n); }} className="rounded-xl border border-navy/15 px-3 py-2 text-sm" placeholder="Description" />
-            <button onClick={() => setCats(cats.filter((_, j) => j !== i))} className="text-xs font-bold text-red-700">Remove</button>
+        {cats.map((c) => (
+          <li key={c.slug} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist p-4 hover:bg-teal-50/50 transition-colors">
+            <div className="min-w-0">
+              <p className="font-heading font-bold truncate">{c.name}</p>
+              <p className="text-xs text-navy/55 truncate">/{c.slug} · {c.description}</p>
+            </div>
+            <div className="flex gap-2">
+              <Link href={`/admin/categories/${c.slug}/edit`} className="rounded-full border border-navy/15 bg-white px-4 py-2 text-xs font-bold">Edit</Link>
+              <button
+                onClick={() => {
+                  if (!confirm(`Delete “${c.name}”? Articles in this category will be orphaned.`)) return;
+                  save({ ...db, categories: cats.filter((x) => x.slug !== c.slug) });
+                }}
+                className="rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700"
+              >
+                Delete
+              </button>
+            </div>
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex gap-2">
-        <button onClick={() => setCats([...cats, { slug: "", name: "", description: "" }])} className="rounded-full border border-navy/15 px-5 py-2.5 text-sm font-bold">+ Add</button>
-        <button onClick={() => save({ ...db, categories: cats.filter((c) => c.slug && c.name) })} className="rounded-full bg-teal px-5 py-2.5 text-sm font-bold text-white">Save categories</button>
-      </div>
     </div>
   );
 }
