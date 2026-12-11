@@ -60,6 +60,8 @@ export default function WhatsAppFloat() {
   if (pathname.startsWith("/admin") || pathname.startsWith("/api")) return null;
 
   const { text, label } = messageFor(pathname);
+  // Lift above the /guide sticky buy bar so the two never overlap.
+  const lifted = pathname.startsWith("/guide");
 
   return (
     <a
@@ -67,7 +69,9 @@ export default function WhatsAppFloat() {
       target="_blank"
       rel="noreferrer"
       aria-label={label}
-      className="group fixed bottom-5 right-5 z-[70] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-soft transition-transform hover:scale-105"
+      className={`group fixed right-5 z-[70] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-soft transition-all hover:scale-105 ${
+        lifted ? "bottom-24" : "bottom-5"
+      }`}
     >
       <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-20" aria-hidden />
       <svg viewBox="0 0 32 32" className="h-7 w-7 fill-current" aria-hidden>

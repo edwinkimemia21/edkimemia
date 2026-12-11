@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen } from "lucide-react";
 
 /**
  * Reusable cross-site promotion for the Kidney Health Education Guide.
@@ -127,6 +127,63 @@ export function GuideInlineCard() {
             WhatsApp to order
           </a>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * In-article promo for blog posts — landscape artwork, hard-sell copy,
+ * dual CTA. Render inside the article column after the body/references.
+ */
+export function GuideArticlePromo() {
+  return (
+    <section
+      aria-label="Get the Kidney Health Education Guide"
+      className="my-10 overflow-hidden rounded-3xl border border-gold/40 bg-navy-900 text-white shadow-soft"
+    >
+      <Link href="/guide" className="block" aria-label="View the Kidney Health Education Guide">
+        <Image
+          src="/guide/landscape-promo.jpeg"
+          alt="Kidney Health Education Guide by Edwin Kimemia — Understand Your Kidneys. Prevent Kidney Disease. Protect Your Future."
+          width={1536}
+          height={1024}
+          className="aspect-[3/2] w-full object-cover"
+          loading="lazy"
+        />
+      </Link>
+      <div className="p-6 md:p-8">
+        <p className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.2em] text-gold-200">
+          <BookOpen className="h-4 w-4" aria-hidden /> Liked this article? Get the full guide
+        </p>
+        <h2 className="mt-2 font-heading text-2xl font-bold leading-tight md:text-[1.7rem]">
+          Go Beyond Articles — Own the Complete Kidney Health Education Guide.
+        </h2>
+        <p className="mt-3 text-[15px] leading-7 text-white/70">
+          8 plain-English modules, Kenya-relevant examples, screening checklists, food charts and tracking
+          templates — everything in one digital PDF for <strong className="text-white">KSh 1,499</strong>.
+          Pay with M-Pesa and start reading in minutes.
+        </p>
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          <Link
+            href="/guide"
+            data-analytics="guide_article_promo"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3.5 font-heading text-sm font-bold text-navy hover:bg-gold-200"
+          >
+            GET THE GUIDE NOW <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+          <a
+            href={WA}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3.5 font-heading text-sm font-bold text-white hover:bg-white hover:text-navy"
+          >
+            Order on WhatsApp
+          </a>
+        </div>
+        <p className="mt-3 text-center text-xs text-white/50">
+          One-time payment · Instant delivery · Read on phone, tablet &amp; computer
+        </p>
       </div>
     </section>
   );

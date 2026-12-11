@@ -7,7 +7,7 @@ import { Container, Disclaimer } from "@/components/ui";
 import ShareButtons from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/cards";
 import { RelatedReading, BookshelfMini, ConsultMini } from "@/components/sidebar";
-import { GuideInlineCard } from "@/components/guide/GuidePromo";
+import { GuideInlineCard, GuideArticlePromo } from "@/components/guide/GuidePromo";
 import { getArticleBySlug, getPublishedArticles, articleJsonLd, MEDICAL_DISCLAIMER } from "@/lib/content";
 import { readDb } from "@/lib/store";
 
@@ -203,6 +203,10 @@ export default async function ArticlePage({ params }: { params: { slug: string }
             </ol>
           </div>
         )}
+
+        <div className="mt-8">
+          <GuideArticlePromo />
+        </div>
 
         <div className="mt-8">
           <ShareButtons title={article.title} path={`/blog/${article.slug}`} />

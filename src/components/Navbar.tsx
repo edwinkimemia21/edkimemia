@@ -58,7 +58,7 @@ export default function Navbar() {
           <span className="leading-tight">
             <span className="block font-heading text-[15px] font-bold tracking-wide text-white">ED KIMEMIA</span>
             <span className="block text-[11px] font-medium tracking-[0.14em] text-gold-200 uppercase">
-              Kidney Health · Education
+              Kidney Health
             </span>
           </span>
         </Link>

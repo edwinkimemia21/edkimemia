@@ -28,6 +28,7 @@ import { Container, SectionHeading, Disclaimer } from "@/components/ui";
 import ShareButtons from "@/components/ShareButtons";
 import BookMockup from "@/components/guide/BookMockup";
 import GuideNav from "@/components/guide/GuideNav";
+import StickyBuyBar from "@/components/guide/StickyBuyBar";
 import GuideBuy from "@/components/guide/GuideBuy";
 import FaqAccordion from "@/components/guide/FaqAccordion";
 import { GUIDE_FAQS } from "@/components/guide/faqs";
@@ -233,7 +234,8 @@ export default function GuidePage() {
   };
 
   return (
-    <div id="top-guide" className="scroll-smooth">
+    <div id="top-guide" className="scroll-smooth pb-20">
+      <StickyBuyBar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <script
@@ -296,27 +298,6 @@ export default function GuidePage() {
                 Explore What&apos;s Inside
               </a>
             </div>
-            <ul className="fade-up fade-up-3 mt-8 grid gap-2.5 sm:grid-cols-3" aria-label="Why readers trust this guide">
-              {[
-                ["Evidence-informed education", "Referenced & responsible"],
-                ["Easy-to-understand explanations", "Plain English throughout"],
-                ["Practical kidney health guidance", "Checklists you can use"],
-              ].map(([t, s]) => (
-                <li key={t} className="flex items-start gap-2.5 rounded-2xl border border-navy/10 bg-white/80 p-3.5">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal/20" aria-hidden>
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                  <span>
-                    <span className="block text-[13px] font-bold leading-snug text-navy">{t}</span>
-                    <span className="block text-[11px] text-navy/55">{s}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 text-[13px] text-navy/55">
-              Digital PDF · <strong className="text-navy">KSh 1,499</strong> one-time · M-Pesa · Phone, tablet
-              &amp; computer
-            </p>
           </div>
           <div className="fade-up fade-up-2 relative">
             <BookMockup />
@@ -602,6 +583,31 @@ export default function GuidePage() {
                 <p className="mt-2 text-sm leading-6 text-navy/65">{a.body}</p>
               </article>
             ))}
+          </div>
+          <div className="mt-10 rounded-3xl bg-navy p-7 text-center text-white shadow-soft md:p-8">
+            <p className="font-heading text-xl md:text-2xl font-bold">
+              If any of these sound like you — don&apos;t wait. Get the guide today.
+            </p>
+            <p className="mt-2 text-sm text-white/70">
+              KSh 1,499 one-time · M-Pesa · Instant digital delivery · Read on any device
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <a
+                href="#buy"
+                className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-4 font-heading text-sm font-bold text-navy hover:bg-gold-200"
+                {...trackAttrs("guide_who_cta")}
+              >
+                YES — I WANT THE GUIDE <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+              <a
+                href={WA_ORDER}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-full border border-white/25 px-8 py-4 font-heading text-sm font-bold text-white hover:bg-white hover:text-navy"
+              >
+                Order on WhatsApp
+              </a>
+            </div>
           </div>
         </Container>
       </section>
