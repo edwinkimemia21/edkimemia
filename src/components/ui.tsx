@@ -70,7 +70,7 @@ export function PageHero({
   title,
   description,
   crumbs = [],
-  bg = "/og-cover.svg",
+  bg = "/shelf.jpg",
 }: {
   eyebrow: string;
   title: string;
