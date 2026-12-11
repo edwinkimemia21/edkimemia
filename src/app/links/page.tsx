@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import ShareButtons from "@/components/ShareButtons";
 
 export const metadata: Metadata = {
   title: "Links",
@@ -52,6 +51,13 @@ const LINKS: { href: string; external?: boolean; icon: keyof typeof PATHS; title
     style: "bg-white text-navy border-navy/15 hover:border-teal",
   },
   {
+    href: "/guide",
+    icon: "heart",
+    title: "Kidney Health Education Guide",
+    sub: "Digital PDF · KSh 1,499 · M-Pesa — get it now",
+    style: "bg-navy text-white border-transparent hover:bg-navy-700",
+  },
+  {
     href: "/books",
     icon: "book",
     title: "Shop the bookshelf",
@@ -100,8 +106,16 @@ export default function LinksPage() {
     <div className="pb-16 md:pb-20">
       <section className="relative overflow-hidden bg-navy-900 text-white">
         <div className="absolute inset-0" aria-hidden>
-          <div className="absolute inset-0 bg-gradient-to-br from-navy-900 via-navy to-teal-700" />
-          <div className="hero-grid absolute inset-0 opacity-30" aria-hidden />
+          <Image
+            src="/shelf.jpg"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-navy-900/95 via-navy-900/85 to-navy-900/95" />
+          <div className="hero-grid absolute inset-0 opacity-20" aria-hidden />
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/25 blur-[100px]" aria-hidden />
         </div>
         <div className="relative mx-auto flex w-full max-w-md flex-col items-center px-5 pb-10 pt-12 text-center sm:px-8">
@@ -169,15 +183,6 @@ export default function LinksPage() {
               </Link>
             )
           )}
-        </div>
-
-        <div className="mt-8 rounded-3xl border border-navy/10 bg-white p-6 shadow-card">
-          <p className="text-center font-heading text-xs font-bold uppercase tracking-[0.2em] text-navy/50">
-            Share this page
-          </p>
-          <div className="mt-3 flex justify-center">
-            <ShareButtons title="ED Kimemia — all links" path="/links" />
-          </div>
         </div>
 
         <p className="mt-6 text-center text-xs leading-5 text-navy/50">
