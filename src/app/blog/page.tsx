@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageHero } from "@/components/ui";
 import { BookshelfMini, ConsultMini } from "@/components/sidebar";
+import { GuideBanner, GuideInlineCard } from "@/components/guide/GuidePromo";
 import { getPublishedArticles } from "@/lib/content";
 import { readDb } from "@/lib/store";
 import BlogBrowser from "./browser";
@@ -61,11 +62,15 @@ export default async function BlogPage() {
                 })}
               </ul>
             </section>
+            <GuideInlineCard />
             <BookshelfMini books={db.books || []} />
             <ConsultMini />
           </aside>
         </div>
       </Container>
+      <div className="mt-14">
+        <GuideBanner heading="Reading about kidneys? Own the complete Kidney Health Education Guide." />
+      </div>
     </div>
   );
 }

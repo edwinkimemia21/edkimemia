@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container, SectionHeading, ButtonLink, Badge, Disclaimer } from "@/components/ui";
 import { ArticleCard, TopicCard } from "@/components/cards";
+import { GuideBanner } from "@/components/guide/GuidePromo";
 import { getPublishedArticles } from "@/lib/content";
 import { readDb } from "@/lib/store";
 
@@ -261,6 +262,9 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* KIDNEY HEALTH EDUCATION GUIDE */}
+      <GuideBanner />
 
       {/* LATEST + FEATURED ARTICLES */}
       <section className="bg-navy py-16 md:py-24 text-white">

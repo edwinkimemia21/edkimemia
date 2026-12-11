@@ -80,9 +80,13 @@ export default async function BooksPage() {
                     {b.isbn ? ` · ISBN ${b.isbn}` : ""}
                   </p>
                   <p className="mt-3 text-sm font-bold text-navy">
-                    KSh {(b.softPrice ?? 499).toLocaleString()} <span className="font-medium text-navy/50">soft</span>
-                    <span className="mx-1.5 text-navy/25">·</span>
-                    KSh {(b.hardPrice ?? 999).toLocaleString()} <span className="font-medium text-navy/50">hard</span>
+                    {(b.deliveryFee ?? 300) === 0 ? (
+                      <>KSh {(b.softPrice ?? 1499).toLocaleString()} <span className="font-medium text-navy/50">digital PDF</span></>
+                    ) : (
+                      <>KSh {(b.softPrice ?? 499).toLocaleString()} <span className="font-medium text-navy/50">soft</span>
+                      <span className="mx-1.5 text-navy/25">·</span>
+                      KSh {(b.hardPrice ?? 999).toLocaleString()} <span className="font-medium text-navy/50">hard</span></>
+                    )}
                   </p>
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     <Link

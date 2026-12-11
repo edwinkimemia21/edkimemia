@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const NAV_LINKS = [
+  { href: "/guide", label: "Guide" },
   { href: "/kidney-health", label: "Kidney Health" },
   { href: "/medical-education", label: "Medical Education" },
   { href: "/chronic-diseases", label: "Chronic Diseases" },
@@ -32,6 +33,10 @@ export default function Navbar() {
     window.addEventListener("keydown", onKey);
     return window.removeEventListener("keydown", onKey);
   }, []);
+
+  // The /guide sales page has its own dedicated nav — hide the site chrome there
+  // so visitors only ever see a single navigation bar.
+  if (pathname.startsWith("/guide")) return null;
 
   const pill = (active: boolean) =>
     `rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${

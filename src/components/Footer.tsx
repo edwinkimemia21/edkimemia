@@ -76,6 +76,7 @@ export default function Footer() {
           <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-gold-200">Learn</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
+              ["/guide", "Kidney Health Guide"],
               ["/kidney-health", "Kidney Health"],
               ["/nutrition", "Nutrition"],
               ["/medicines", "Medicines & Habits"],

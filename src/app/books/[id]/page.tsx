@@ -152,6 +152,13 @@ export default async function BookDetailPage({ params }: { params: { id: string 
             <p className="text-lg leading-8 text-navy/80">{book.description}</p>
 
             {/* Formats */}
+            {(book.deliveryFee ?? 300) === 0 ? (
+              <div className="mt-8 rounded-3xl border border-navy/10 bg-white p-6 shadow-card">
+                <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-teal">Digital PDF</p>
+                <p className="mt-2 font-heading text-3xl font-bold">KSh {(book.softPrice ?? 1499).toLocaleString()}</p>
+                <p className="mt-2 text-sm leading-6 text-navy/65">One-time payment · Instant delivery · Read on phone, tablet and computer.</p>
+              </div>
+            ) : (
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               <div className="rounded-3xl border border-navy/10 bg-white p-6 shadow-card">
                 <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-teal">Softcopy</p>
@@ -166,6 +173,7 @@ export default async function BookDetailPage({ params }: { params: { id: string 
                 </p>
               </div>
             </div>
+            )}
 
             {/* On-page checkout */}
             <div className="mt-8" id="checkout">

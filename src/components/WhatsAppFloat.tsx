@@ -5,6 +5,12 @@ import { usePathname } from "next/navigation";
 const WHATSAPP = "254729396174";
 
 function messageFor(pathname: string): { text: string; label: string } {
+  if (pathname.startsWith("/guide")) {
+    return {
+      text: "Hello Edwin Kimemia, I'd like to order the Kidney Health Education Guide (KSh 1499, digital PDF).",
+      label: "Order the Kidney Guide on WhatsApp",
+    };
+  }
   if (pathname.startsWith("/books")) {
     return {
       text: "Hello Edwin Kimemia, I'd like to order a book. The title is ___, my preferred format is: softcopy / hardcopy. My name is ___.",

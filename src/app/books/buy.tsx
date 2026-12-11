@@ -105,6 +105,11 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
         </div>
       ) : (
         <form onSubmit={pay} className="grid gap-4">
+          {book.deliveryFee === 0 ? (
+            <p className="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm font-bold text-teal-800">
+              Digital PDF · KSh {book.softPrice.toLocaleString()} · Instant delivery
+            </p>
+          ) : (
           <div className="grid grid-cols-2 gap-2">
             {(["soft", "hard"] as const).map((f) => (
               <button
@@ -123,6 +128,7 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
               </button>
             ))}
           </div>
+          )}
           <label className="block text-sm font-bold">
             M-Pesa phone number *
             <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0729 000 000" inputMode="tel" required className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3" />
@@ -165,12 +171,19 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
 
   return (
     <div className="mt-4">
+      {book.deliveryFee === 0 ? (
+        <p className="text-sm font-bold text-navy">
+          Digital PDF <span className="text-teal-600">KSh {book.softPrice.toLocaleString()}</span>
+          <span className="text-navy/55 font-medium"> · Instant delivery</span>
+        </p>
+      ) : (
       <p className="text-sm font-bold text-navy">
         Softcopy <span className="text-teal-600">KSh {book.softPrice.toLocaleString()}</span>
         <span className="mx-2 text-navy/30">·</span>
         Hardcopy <span className="text-teal-600">KSh {book.hardPrice.toLocaleString()}</span>
         <span className="text-navy/55 font-medium"> + KSh {book.deliveryFee.toLocaleString()} delivery</span>
       </p>
+      )}
       <button
         onClick={() => {
           setOpen(true);

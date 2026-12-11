@@ -113,6 +113,18 @@
   "publications": [],
   "books": [
     {
+      "id": "kidney-health-education-guide",
+      "title": "Kidney Health Education Guide",
+      "subtitle": "Understand Your Kidneys. Prevent Kidney Disease. Protect Your Future.",
+      "description": "A comprehensive patient education resource that makes complex kidney health information easier to understand: kidney anatomy and function, acute kidney injury and chronic kidney disease, prevention, kidney-friendly nutrition, warning signs, kidney function tests, living with kidney disease, and Kenya-relevant examples. Digital PDF with staging reference, food education chart, screening checklist, blood pressure template, action plan and glossary.",
+      "coverImage": "/guide/display.jpeg",
+      "status": "published",
+      "year": "2026",
+      "softPrice": 1499,
+      "hardPrice": 1499,
+      "deliveryFee": 0
+    },
+    {
       "id": "book-night-resident",
       "title": "The Night Resident",
       "subtitle": "A gripping medical thriller",

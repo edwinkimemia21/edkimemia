@@ -31,6 +31,8 @@ export default function YouTubeBanner() {
   }, []);
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/api")) return null;
+  // The /guide sales page has its own dedicated nav — no YouTube chrome there.
+  if (pathname.startsWith("/guide")) return null;
   if (dismissed) return null;
 
   const dismiss = () => {

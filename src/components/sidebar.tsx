@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { Article, Book } from "@/lib/types";
 
 const COVER_DIMS: Record<string, { w: number; h: number }> = {
+  "/guide/display.jpeg": { w: 1024, h: 1536 },
+  "/guide/cover.jpeg": { w: 1024, h: 1536 },
   "/books/night.png": { w: 1051, h: 1496 },
   "/books/healthy-living.png": { w: 1024, h: 1535 },
   "/books/ai-powered.png": { w: 1054, h: 1492 },

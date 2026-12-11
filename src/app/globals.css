@@ -102,6 +102,18 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float { animation: floaty 6s ease-in-out infinite; }
+.animate-float-delayed { animation: floaty 7s ease-in-out 1.2s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .animate-float, .animate-float-delayed { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
 input, textarea, select {
   @apply outline-none;
 }
