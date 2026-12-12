@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container, SectionHeading, Disclaimer, PageHero } from "@/components/ui";
 import { ArticleCard } from "@/components/cards";
+import { GuideBanner } from "@/components/guide/GuidePromo";
 import { getPublishedArticles } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -143,6 +144,9 @@ export default async function MedicalEducationPage() {
           </div>
         </section>
       </Container>
+      <div className="mt-14">
+        <GuideBanner heading="Studying nephrology? Own the complete Kidney Health Education Guide." />
+      </div>
     </div>
   );
 }

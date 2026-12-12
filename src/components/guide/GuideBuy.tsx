@@ -21,7 +21,7 @@ function track(event: string, data?: Record<string, unknown>) {
   }
 }
 
-export default function GuideBuy({ compact = false }: { compact?: boolean }) {
+export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: boolean; ns?: string }) {
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -84,7 +84,7 @@ export default function GuideBuy({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={`rounded-3xl border border-gold/40 bg-white shadow-soft ${compact ? "p-6" : "p-6 md:p-8"}`}
-      id="buy-box"
+      id={`${ns}-buy-box`}
     >
       <div className="flex items-center justify-between gap-3">
         <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-gold-600">
@@ -164,21 +164,21 @@ export default function GuideBuy({ compact = false }: { compact?: boolean }) {
         </div>
       ) : (
         <form onSubmit={pay} className="mt-5 grid gap-4" aria-label="Buy the Kidney Health Education Guide">
-          <label className="block text-sm font-bold text-navy" htmlFor="guide-phone">
+          <label className="block text-sm font-bold text-navy" htmlFor={`${ns}-phone`}>
             M-Pesa phone number
             <input
-              id="guide-phone"
+              id={`${ns}-phone`}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0729 000 000"
               inputMode="tel"
               autoComplete="tel"
               required
-              aria-describedby="guide-phone-help"
+              aria-describedby={`${ns}-phone-help`}
               className="mt-1.5 w-full rounded-2xl border border-navy/15 bg-mist px-4 py-3.5 text-[15px] font-medium"
             />
           </label>
-          <p id="guide-phone-help" className="text-xs leading-5 text-navy/55">
+          <p id={`${ns}-phone-help`} className="text-xs leading-5 text-navy/55">
             Enter the Safaricom number you will pay with. You will receive an STK prompt — enter your M-Pesa
             PIN to complete.
           </p>

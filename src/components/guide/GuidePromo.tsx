@@ -27,6 +27,17 @@ export function GuideBanner({ heading = "Your Kidneys Work Every Day. Are You Ta
         <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/85 to-navy-900/40" />
       </div>
       <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-5 py-12 sm:px-8 md:py-16 lg:grid-cols-[120px_1fr_auto] lg:items-center">
+        {/* Small screens: show the landscape artwork (cover thumb is desktop-only) */}
+        <div className="overflow-hidden rounded-2xl ring-1 ring-white/15 lg:hidden" aria-hidden>
+          <Image
+            src="/guide/landscape-promo.jpeg"
+            alt=""
+            width={1536}
+            height={1024}
+            className="aspect-[3/2] w-full object-cover"
+            loading="lazy"
+          />
+        </div>
         <div className="hidden lg:block">
           <div className="overflow-hidden rounded-xl ring-2 ring-gold/60 shadow-soft">
             <Image

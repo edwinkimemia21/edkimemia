@@ -316,6 +316,55 @@ export default function GuidePage() {
         </Container>
       </section>
 
+      {/* 3b — INSTANT ACCESS (buy/payment right after the hero) */}
+      <section className="border-b border-navy/10 bg-white py-14 md:py-20" aria-labelledby="quick-buy-heading">
+        <Container className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+          <div>
+            <div className="flex items-center gap-4">
+              <span className="relative block h-28 w-[74px] shrink-0 overflow-hidden rounded-lg ring-1 ring-navy/15 shadow-card" aria-hidden>
+                <Image src="/guide/cover.jpeg" alt="" width={1024} height={1536} className="h-full w-full object-cover object-top" />
+              </span>
+              <div>
+                <p className="font-heading text-xs font-bold uppercase tracking-[0.22em] text-teal">
+                  Instant access
+                </p>
+                <h2 id="quick-buy-heading" className="mt-1 font-heading text-3xl md:text-4xl font-bold tracking-tight text-navy">
+                  Get the Guide Right Now.
+                </h2>
+              </div>
+            </div>
+            <p className="mt-5 leading-8 text-navy/70">
+              Pay securely with M-Pesa and your download link appears immediately after confirmation.
+              One-time payment of <strong className="text-navy">KSh 1,499</strong> — no subscription,
+              read on phone, tablet or computer.
+            </p>
+            <ul className="mt-5 space-y-2.5">
+              {[
+                "All 8 modules + 7 bonus companions included",
+                "Secure STK push — enter your M-Pesa PIN on your phone",
+                "Receipt stored · download link tied to your order",
+              ].map((t) => (
+                <li key={t} className="flex items-start gap-2.5 text-[15px] font-semibold text-navy">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal text-white" aria-hidden>
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-sm text-navy/60">
+              Prefer to order manually?{" "}
+              <a href={WA_ORDER} target="_blank" rel="noreferrer" className="font-bold text-teal underline">
+                WhatsApp 0729 396 174 →
+              </a>
+            </p>
+          </div>
+          <div className="text-navy">
+            <GuideBuy ns="quick" />
+          </div>
+        </Container>
+      </section>
+
       {/* 4 — PROBLEM & AWARENESS */}
       <section className="bg-navy py-16 md:py-24 text-white" aria-labelledby="silent-heading">
         <Container>
