@@ -20,33 +20,13 @@ export async function GET(req: Request) {
   if (!phone) return NextResponse.json({ error: "Invalid phone number." }, { status: 400 });
 
   // 1. Verify order is paid (Postgres first, file fallback).
+  const { getOrderById } = await import("@/lib/orders");
   let order: { bookId: string; format: string; status: string; phone: string } | null = null;
   try {
-    const { hasDatabase, getOrderById } = await import("@/lib/postgres");
-    if (hasDatabase()) {
-      const row = await getOrderById(orderId);
-      if (row) order = { bookId: row.book_id, format: row.format, status: row.status, phone: row.phone };
-    }
+    const found = await getOrderById(orderId);
+    if (found) order = { bookId: found.bookId, format: found.format, status: found.status, phone: found.phone };
   } catch {
-    // fall through
-  }
-  if (!order) {
-    try {
-      const orders = JSON.parse(
-        await fs.readFile(path.join(process.cwd(), "data", "orders.json"), "utf-8")
-      ) as Record<string, unknown>[];
-      const found = orders.find((o) => o.id === orderId);
-      if (found) {
-        order = {
-          bookId: String(found.bookId),
-          format: String(found.format),
-          status: String(found.status),
-          phone: String(found.phone),
-        };
-      }
-    } catch {
-      // ignore
-    }
+    order = null;
   }
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
   if (order.status !== "paid") {

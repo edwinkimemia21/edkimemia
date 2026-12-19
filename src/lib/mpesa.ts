@@ -84,15 +84,18 @@ export interface StkRequest {
   description: string;
 }
 
+function stkPassword(shortcode: string, ts: string): string {
+  return Buffer.from(`${shortcode}${process.env.MPESA_PASSKEY!}${ts}`).toString("base64");
+}
+
 export async function initiateStkPush(req: StkRequest) {
   if (!Number.isFinite(req.amount) || Math.round(req.amount) < 1) {
     throw new Error("Invalid amount.");
   }
   const token = await getAccessToken();
   const cfg = getMpesaConfig();
-  const passkey = process.env.MPESA_PASSKEY!;
   const ts = timestamp();
-  const password = Buffer.from(`${cfg.shortcode}${passkey}${ts}`).toString("base64");
+  const password = stkPassword(cfg.shortcode, ts);
 
   const res = await fetch(`${getBase()}/mpesa/stkpush/v1/processrequest`, {
     method: "POST",
@@ -120,4 +123,70 @@ export async function initiateStkPush(req: StkRequest) {
     CheckoutRequestID: string;
     ResponseDescription: string;
   };
+}
+
+/**
+ * Daraja STK Push Query — asks Safaricom for the outcome of a push.
+ *
+ * Safety net for lost/late callbacks: the callback remains the primary
+ * source of truth (it carries the M-Pesa receipt), this query only
+ * reconciles orders still stuck in "pending". Note the traps:
+ * - ResultCode here is a STRING ("0" = paid), unlike the numeric callback.
+ * - While processing, Daraja may answer HTTP 500 `500.001.1001`
+ *   ("The transaction is being processed"), HTTP 200 with ResultCode
+ *   4999/9999/1001, or HTTP 429 if queried too often. All of those mean
+ *   "not decided yet" — never a failure.
+ * - Known terminal failures (1 insufficient balance, 1032 cancelled,
+ *   1037 unreachable/timeout, 1019 expired, 2001 wrong PIN) map to
+ *   "failed". Any other code is "unknown": leave the order pending.
+ */
+export type StkQueryOutcome =
+  | { kind: "paid"; resultCode: string; resultDesc: string }
+  | { kind: "failed"; resultCode: string; resultDesc: string }
+  | { kind: "pending"; resultCode: string; resultDesc: string }
+  | { kind: "unknown"; resultCode: string; resultDesc: string };
+
+const STK_TERMINAL_FAILURES = new Set(["1", "1019", "1032", "1037", "2001"]);
+const STK_STILL_PROCESSING = new Set(["1001", "1025", "4999", "9999"]);
+
+export async function queryStkStatus(checkoutRequestID: string): Promise<StkQueryOutcome> {
+  if (!checkoutRequestID) return { kind: "unknown", resultCode: "", resultDesc: "Missing CheckoutRequestID" };
+  const token = await getAccessToken();
+  const cfg = getMpesaConfig();
+  const ts = timestamp();
+
+  const res = await fetch(`${getBase()}/mpesa/stkpushquery/v1/query`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      BusinessShortCode: cfg.shortcode,
+      Password: stkPassword(cfg.shortcode, ts),
+      Timestamp: ts,
+      CheckoutRequestID: checkoutRequestID,
+    }),
+  });
+
+  let json: Record<string, unknown> = {};
+  try {
+    json = (await res.json()) as Record<string, unknown>;
+  } catch {
+    json = {};
+  }
+  const resultCode = String(json.ResultCode ?? "");
+  const resultDesc = String(json.ResultDesc || json.errorMessage || json.ResponseDescription || "");
+
+  if (res.status === 429) return { kind: "pending", resultCode: "429", resultDesc: resultDesc || "Rate limited — retry shortly" };
+  if (!res.ok) {
+    // 500.001.1001 while a transaction is in flight = still processing.
+    if (String(json.errorCode || "") === "500.001.1001" || /being processed/i.test(resultDesc)) {
+      return { kind: "pending", resultCode: resultCode || "500.001.1001", resultDesc: resultDesc || "Transaction is being processed" };
+    }
+    return { kind: "unknown", resultCode, resultDesc: resultDesc || `STK query failed (${res.status})` };
+  }
+  if (resultCode === "0") return { kind: "paid", resultCode, resultDesc };
+  if (STK_TERMINAL_FAILURES.has(resultCode)) return { kind: "failed", resultCode, resultDesc };
+  if (STK_STILL_PROCESSING.has(resultCode) || resultCode === "") {
+    return { kind: "pending", resultCode, resultDesc: resultDesc || "Transaction is being processed" };
+  }
+  return { kind: "unknown", resultCode, resultDesc };
 }

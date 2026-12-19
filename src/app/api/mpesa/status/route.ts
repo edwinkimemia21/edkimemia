@@ -1,8 +1,40 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
+import { mpesaConfigured, queryStkStatus } from "@/lib/mpesa";
+import { getOrderByCheckoutId, getOrderById, updateOrderByCheckout, type OrderRecord } from "@/lib/orders";
 
-/** Pollable order status for the checkout UI. No secrets exposed. */
+/**
+ * Pollable order status for the checkout UI. No phone numbers or secrets
+ * are exposed — knowing an orderId only reveals its payment state.
+ *
+ * Reconciliation: if the order is still pending and Safaricom's callback
+ * hasn't landed, this endpoint asks Daraja directly (STK Push Query),
+ * rate-limited to one query per order per interval, and records a
+ * definitive paid/failed answer. The checkout polls this every few
+ * seconds, so a successful payment reaches the success page even when
+ * the callback was lost.
+ */
+export const dynamic = "force-dynamic";
+
+const QUERY_INTERVAL_MS = 10_000;
+const QUERY_WINDOW_MS = 15 * 60_000;
+const lastQueryAtByOrder = new Map<string, number>();
+
+function shouldQueryDaraja(order: OrderRecord): boolean {
+  if (!mpesaConfigured()) return false;
+  if (order.status !== "pending" && order.status !== "initiated") return false;
+  if (!order.checkoutRequestID) return false;
+  const created = order.createdAt ? Date.parse(order.createdAt) : NaN;
+  const now = Date.now();
+  if (!Number.isNaN(created)) {
+    if (now - created < 4_000) return false; // give the callback a head start
+    if (now - created > QUERY_WINDOW_MS) return false; // too old to reconcile by query
+  }
+  const last = lastQueryAtByOrder.get(order.id) || 0;
+  if (now - last < QUERY_INTERVAL_MS) return false;
+  lastQueryAtByOrder.set(order.id, now);
+  return true;
+}
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const orderId = searchParams.get("orderId") || "";
@@ -11,45 +43,36 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Missing orderId." }, { status: 400 });
   }
 
+  let order: OrderRecord | null = null;
   try {
-    const { hasDatabase, ensureOrdersTable, getOrderById } = await import("@/lib/postgres");
-    if (hasDatabase()) {
-      await ensureOrdersTable().catch(() => false);
-      if (orderId) {
-        const row = await getOrderById(orderId);
-        if (row) {
-          return NextResponse.json({
-            orderId: row.id,
-            status: row.status,
-            format: row.format,
-            bookId: row.book_id,
-            amount: row.amount,
-            receipt: row.receipt,
-          });
-        }
-      }
-    }
+    order = orderId ? await getOrderById(orderId) : await getOrderByCheckoutId(checkoutRequestID);
   } catch {
-    // fall through to file
+    order = null;
+  }
+  if (!order) return NextResponse.json({ status: "unknown" });
+
+  // Safety net for a lost/late callback: reconcile with Daraja directly.
+  if (shouldQueryDaraja(order)) {
+    try {
+      const outcome = await queryStkStatus(order.checkoutRequestID);
+      if (outcome.kind === "paid" || outcome.kind === "failed") {
+        const updated = await updateOrderByCheckout(order.checkoutRequestID, outcome.kind);
+        if (updated) order = updated;
+      }
+      // "pending"/"unknown" (still processing, rate-limited, unrecognised
+      // code): leave the order untouched and let the next poll retry.
+    } catch (e) {
+      console.warn("STK query reconciliation failed:", e);
+    }
   }
 
-  try {
-    const orders = JSON.parse(
-      await fs.readFile(path.join(process.cwd(), "data", "orders.json"), "utf-8")
-    ) as Record<string, unknown>[];
-    const found = orders.find((o) =>
-      orderId ? o.id === orderId : o.checkoutRequestID === checkoutRequestID
-    );
-    if (!found) return NextResponse.json({ status: "unknown" });
-    return NextResponse.json({
-      orderId: found.id,
-      status: found.status,
-      format: found.format,
-      bookId: found.bookId,
-      amount: found.amount,
-      receipt: found.receipt ?? null,
-    });
-  } catch {
-    return NextResponse.json({ status: "unknown" });
-  }
+  return NextResponse.json({
+    orderId: order.id,
+    status: order.status,
+    format: order.format,
+    bookId: order.bookId,
+    ...(order.bookTitle ? { bookTitle: order.bookTitle } : {}),
+    amount: order.amount,
+    receipt: order.receipt ?? null,
+  });
 }

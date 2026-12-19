@@ -136,11 +136,24 @@ export async function updateOrderByCheckout(checkoutRequestID: string, status: "
   const p = getPool();
   if (!p || !checkoutRequestID) return null;
   await ensureOrdersTable();
+  // "Paid" always wins: a late success callback (or STK query) must never be
+  // overwritten back to "failed" by an earlier/out-of-order result. The
+  // receipt is only filled when a later callback finally supplies one.
   const res = await p.query(
-    `UPDATE orders SET status=$2, receipt=COALESCE($3, receipt), updated_at=NOW()
-     WHERE checkout_request_id=$1 RETURNING *`,
+    `UPDATE orders
+     SET status = CASE WHEN status = 'paid' OR $2 = 'paid' THEN 'paid' ELSE $2 END,
+         receipt = COALESCE($3, receipt),
+         updated_at = NOW()
+     WHERE checkout_request_id = $1 RETURNING *`,
     [checkoutRequestID, status, receipt || null]
   );
+  return (res.rows[0] as OrderRow) ?? null;
+}
+
+export async function getOrderByCheckout(checkoutRequestID: string): Promise<OrderRow | null> {
+  const p = getPool();
+  if (!p || !checkoutRequestID) return null;
+  const res = await p.query(`SELECT * FROM orders WHERE checkout_request_id=$1 LIMIT 1`, [checkoutRequestID]);
   return (res.rows[0] as OrderRow) ?? null;
 }
 

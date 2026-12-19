@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2, ShieldCheck, Smartphone, Lock, CheckCircle2, AlertCircle } from "lucide-react";
 
 const BOOK_ID = "kidney-health-education-guide";
@@ -27,15 +28,29 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
   const [message, setMessage] = useState("");
   const [orderId, setOrderId] = useState("");
   const [payStatus, setPayStatus] = useState<"pending" | "paid" | "failed" | "unknown">("unknown");
+  const [pollTimedOut, setPollTimedOut] = useState(false);
+  const router = useRouter();
+  const pollCancelledRef = useRef(false);
+
+  useEffect(() => {
+    pollCancelledRef.current = false;
+    return () => {
+      pollCancelledRef.current = true;
+    };
+  }, []);
 
   const downloadUrl =
     orderId && payStatus === "paid"
       ? `/api/books/download?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
       : "";
+  const successUrl = orderId
+    ? `/checkout/success?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
+    : "";
 
-  async function pollStatus(id: string) {
+  async function pollStatus(id: string, phoneValue: string) {
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 4000));
+      if (pollCancelledRef.current) return;
       try {
         const res = await fetch(`/api/mpesa/status?orderId=${encodeURIComponent(id)}`);
         const j = await res.json();
@@ -46,18 +61,26 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
             value: PRICE,
             currency: "KES",
           });
+          if (j.status === "paid") {
+            // Payment confirmed — go straight to the confirmation page.
+            router.push(
+              `/checkout/success?orderId=${encodeURIComponent(id)}&phone=${encodeURIComponent(phoneValue)}`
+            );
+          }
           return;
         }
       } catch {
         // keep polling
       }
     }
+    if (!pollCancelledRef.current) setPollTimedOut(true);
   }
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
     setMessage("");
+    setPollTimedOut(false);
     track("guide_checkout_started", { value: PRICE, currency: "KES" });
     try {
       const res = await fetch("/api/mpesa/stk", {
@@ -72,7 +95,7 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
       if (json.orderId) {
         setOrderId(json.orderId);
         setPayStatus("pending");
-        pollStatus(json.orderId);
+        pollStatus(json.orderId, phone);
       }
     } catch (err: unknown) {
       setState("error");
@@ -120,6 +143,15 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
               your PIN. This page updates automatically.
             </p>
           )}
+          {payStatus === "pending" && pollTimedOut && successUrl && (
+            <p className="mt-2 text-sm text-navy/70">
+              Still waiting?{" "}
+              <a href={successUrl} className="font-bold text-teal underline">
+                Open the payment confirmation page →
+              </a>{" "}
+              — it keeps checking until your payment lands.
+            </p>
+          )}
           {payStatus === "paid" && downloadUrl && (
             <div className="mt-4 rounded-2xl border border-teal-200 bg-white p-4">
               <p className="font-heading font-bold text-teal-700">Payment confirmed</p>
@@ -155,6 +187,7 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
                 setState("idle");
                 setPayStatus("unknown");
                 setOrderId("");
+                setPollTimedOut(false);
               }}
               className="rounded-full border border-navy/15 px-6 py-2.5 text-sm font-bold text-navy hover:border-teal"
             >

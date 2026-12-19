@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
-
-const ORDERS_FILE = path.join(process.cwd(), "data", "orders.json");
+import { updateOrderByCheckout } from "@/lib/orders";
 
 /**
  * Daraja STK callback. Safaricom POSTs the transaction result here.
  * Set MPESA_CALLBACK_URL to https://<domain>/api/mpesa/callback
+ *
+ * Note: callbacks can be lost or arrive out of order. This handler is
+ * idempotent ("paid" always wins — see src/lib/orders.ts) and the status
+ * endpoint reconciles any order still stuck in "pending" via the STK
+ * Push Query, so a lost callback never strands a paying customer.
  */
 export async function GET() {
   return NextResponse.json({ ok: true, service: "mpesa-callback" });
@@ -32,32 +34,8 @@ export async function POST(req: Request) {
       receipt = String(items.find((i) => i.Name === "MpesaReceiptNumber")?.Value || "");
     }
 
-    let orders: Record<string, unknown>[] = [];
-    try {
-      orders = JSON.parse(await fs.readFile(ORDERS_FILE, "utf-8")) as Record<string, unknown>[];
-    } catch {
-      orders = [];
-    }
-    const idx = orders.findIndex((o) => o.checkoutRequestID === checkoutId);
-    if (idx >= 0) {
-      orders[idx] = {
-        ...orders[idx],
-        status: resultCode === 0 ? "paid" : "failed",
-        receipt: receipt || undefined,
-        callbackAt: new Date().toISOString(),
-      };
-      try {
-        await fs.writeFile(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
-      } catch {
-        // Vercel filesystem is ephemeral — log only, still acknowledge.
-      }
-    }
-    // Durable status in Postgres (source of truth for downloads).
-    try {
-      const { updateOrderByCheckout } = await import("@/lib/postgres");
-      await updateOrderByCheckout(checkoutId, resultCode === 0 ? "paid" : "failed", receipt);
-    } catch (e) {
-      console.warn("Order Postgres update failed:", e);
+    if (checkoutId) {
+      await updateOrderByCheckout(checkoutId, resultCode === 0 ? "paid" : "failed", receipt || undefined);
     }
     console.log("M-Pesa callback:", checkoutId, resultCode === 0 ? "PAID" : "FAILED", receipt);
   } catch (e) {

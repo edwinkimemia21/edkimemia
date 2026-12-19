@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export interface BuyableBook {
   id: string;
@@ -20,17 +21,31 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
   const [message, setMessage] = useState("");
   const [orderId, setOrderId] = useState("");
   const [payStatus, setPayStatus] = useState<"pending" | "paid" | "failed" | "unknown">("unknown");
+  const [pollTimedOut, setPollTimedOut] = useState(false);
+  const router = useRouter();
+  const pollCancelledRef = useRef(false);
+
+  useEffect(() => {
+    pollCancelledRef.current = false;
+    return () => {
+      pollCancelledRef.current = true;
+    };
+  }, []);
 
   const amount = format === "soft" ? book.softPrice : book.hardPrice + book.deliveryFee;
   const downloadUrl =
     orderId && payStatus === "paid" && format === "soft"
       ? `/api/books/download?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
       : "";
+  const successUrl = orderId
+    ? `/checkout/success?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
+    : "";
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setState("sending");
     setMessage("");
+    setPollTimedOut(false);
     try {
       const res = await fetch("/api/mpesa/stk", {
         method: "POST",
@@ -44,7 +59,7 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
       if (json.orderId) {
         setOrderId(json.orderId);
         setPayStatus("pending");
-        pollStatus(json.orderId);
+        pollStatus(json.orderId, phone);
       }
     } catch (err: unknown) {
       setState("error");
@@ -52,20 +67,29 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
     }
   }
 
-  async function pollStatus(id: string) {
+  async function pollStatus(id: string, phoneValue: string) {
     for (let i = 0; i < 30; i++) {
       await new Promise((r) => setTimeout(r, 4000));
+      if (pollCancelledRef.current) return;
       try {
         const res = await fetch(`/api/mpesa/status?orderId=${encodeURIComponent(id)}`);
         const j = await res.json();
         if (j.status === "paid" || j.status === "failed") {
           setPayStatus(j.status);
+          if (j.status === "paid") {
+            // Payment confirmed — go straight to the confirmation page
+            // (softcopy download / hardcopy delivery details live there).
+            router.push(
+              `/checkout/success?orderId=${encodeURIComponent(id)}&phone=${encodeURIComponent(phoneValue)}`
+            );
+          }
           return;
         }
       } catch {
         // keep polling
       }
     }
+    if (!pollCancelledRef.current) setPollTimedOut(true);
   }
 
   const panel = (
@@ -74,8 +98,17 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
         <div className="rounded-2xl bg-teal-50 border border-teal-100 p-5 text-center">
           <p className="font-heading text-lg font-bold text-navy">Prompt sent ✓</p>
           <p className="mt-2 text-sm text-navy/70">{message}</p>
-          {format === "soft" && payStatus === "pending" && (
+          {payStatus === "pending" && (
             <p className="mt-3 text-sm font-bold text-teal-700">Waiting for M-Pesa confirmation… enter your PIN. This page updates automatically.</p>
+          )}
+          {payStatus === "pending" && pollTimedOut && successUrl && (
+            <p className="mt-2 text-sm text-navy/70">
+              Still waiting?{" "}
+              <a href={successUrl} className="font-bold text-teal underline">
+                Open the payment confirmation page →
+              </a>{" "}
+              — it keeps checking until your payment lands.
+            </p>
           )}
           {format === "soft" && payStatus === "paid" && downloadUrl && (
             <div className="mt-4 rounded-2xl bg-white border border-teal-200 p-4">
@@ -84,6 +117,14 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
                 Download PDF now
               </a>
               <p className="mt-2 text-xs text-navy/55">Link is tied to {phone} for this order.</p>
+            </div>
+          )}
+          {format === "hard" && payStatus === "paid" && (
+            <div className="mt-4 rounded-2xl bg-white border border-teal-200 p-4">
+              <p className="font-heading font-bold text-teal-700">Payment confirmed ✓</p>
+              <p className="mt-1 text-sm text-navy/70">
+                Your hardcopy order is booked in. We&apos;ll confirm delivery on WhatsApp — keep your M-Pesa receipt handy.
+              </p>
             </div>
           )}
           {payStatus === "failed" && (
@@ -115,7 +156,7 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
               <button
                 key={f}
                 type="button"
-                onClick={() => { setFormat(f); setPayStatus("unknown"); setOrderId(""); }}
+                onClick={() => { setFormat(f); setPayStatus("unknown"); setOrderId(""); setPollTimedOut(false); }}
                 className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
                   format === f ? "border-gold bg-gold-100/50" : "border-navy/10 bg-mist"
                 }`}
@@ -191,6 +232,7 @@ export default function BuyBook({ book, inline = false }: { book: BuyableBook; i
           setMessage("");
           setOrderId("");
           setPayStatus("unknown");
+          setPollTimedOut(false);
         }}
         className="mt-3 w-full rounded-full bg-navy px-5 py-3 font-heading text-sm font-bold text-white hover:bg-navy-700"
       >

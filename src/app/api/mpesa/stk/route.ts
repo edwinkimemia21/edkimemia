@@ -1,18 +1,7 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { readDb } from "@/lib/store";
 import { mpesaConfigured, normalisePhone, initiateStkPush } from "@/lib/mpesa";
-
-const ORDERS_FILE = path.join(process.cwd(), "data", "orders.json");
-
-async function readOrders(): Promise<Record<string, unknown>[]> {
-  try {
-    return JSON.parse(await fs.readFile(ORDERS_FILE, "utf-8")) as Record<string, unknown>[];
-  } catch {
-    return [];
-  }
-}
+import { appendOrderToFile } from "@/lib/orders";
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -106,10 +95,7 @@ export async function POST(req: Request) {
     // Best-effort file persistence: Vercel's filesystem is ephemeral/read-only,
     // so never fail the payment if the local JSON write fails.
     try {
-      const orders = await readOrders();
-      orders.push(order);
-      await fs.mkdir(path.dirname(ORDERS_FILE), { recursive: true });
-      await fs.writeFile(ORDERS_FILE, JSON.stringify(orders, null, 2), "utf-8");
+      await appendOrderToFile(order);
     } catch (e) {
       console.warn("Order persistence skipped (ephemeral FS):", e);
     }

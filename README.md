@@ -85,7 +85,7 @@ Content saves go to Postgres **and** the local JSON file (JSON remains as fallba
 ## Book sales & M-Pesa (Daraja STK push)
 
 - Prices: softcopy **KSh 499** (digital delivery arranged after payment), hardcopy **KSh 999 + KSh 300 delivery** (name + location collected at checkout).
-- Buyer enters Safaricom number → `POST /api/mpesa/stk` sends STK prompt → buyer enters PIN → Safaricom calls `POST /api/mpesa/callback` → order in `data/orders.json` flips `pending` → `paid` (receipt stored).
+- Buyer enters Safaricom number → `POST /api/mpesa/stk` sends STK prompt → buyer enters PIN → Safaricom calls `POST /api/mpesa/callback` → order flips `pending` → `paid` (receipt stored). The checkout polls `GET /api/mpesa/status`; as soon as it reports `paid`, the buyer is redirected to **`/checkout/success?orderId=…&phone=…`** — a server-verified confirmation page showing the receipt details and (softcopy) the PDF download, or (hardcopy) delivery next steps. If a callback is ever lost, the status endpoint reconciles the pending order directly with Daraja's STK Push Query. `/checkout` is `noindex` + disallowed in robots.txt.
 - Setup: create an app at https://developer.safaricom.co.ke (sandbox first), then set `MPESA_ENV`, `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_PASSKEY`, `MPESA_SHORTCODE`, `MPESA_CALLBACK_URL=https://edkimemia.co.ke/api/mpesa/callback`.
 - Without credentials the checkout returns a clear message directing buyers to WhatsApp — no silent failures. Use `MPESA_ENV=production` + production shortcode/passkey for live sales.
 - **Biography** — name, tagline, intro, long bio, research interests (placeholders stay clearly marked until verified)

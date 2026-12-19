@@ -11,6 +11,12 @@ function messageFor(pathname: string): { text: string; label: string } {
       label: "Order the Kidney Guide on WhatsApp",
     };
   }
+  if (pathname.startsWith("/checkout")) {
+    return {
+      text: "Hello Edwin Kimemia, I just paid on edkimemia.co.ke and need help with my order/download.",
+      label: "Get help with your payment on WhatsApp",
+    };
+  }
   if (pathname.startsWith("/books")) {
     return {
       text: "Hello Edwin Kimemia, I'd like to order a book. The title is ___, my preferred format is: softcopy / hardcopy. My name is ___.",

@@ -7,7 +7,8 @@ Checkout book ID: `kidney-health-education-guide` — KSh 1,499, digital PDF onl
 - `src/app/guide/page.tsx` — full landing page (announcement bar, single sticky guide nav, hero, problem/awareness, about, 8 modules, differentiators, 7-item toolkit, audiences, author, pricing, FAQ, final CTA, share/contact).
 - `src/components/guide/BookMockup.tsx` — real cover art (`/guide/display.jpeg` hero, `/guide/cover.jpeg` compact) via `next/image`, with soft shadow, page-stack effect and floating badges.
 - `src/components/guide/GuideNav.tsx` — the single sticky nav on `/guide` (site links + anchors + mobile menu + CTA). Global `Navbar` and `YouTubeBanner` render nothing on `/guide`, so only one nav ever appears.
-- `src/components/guide/GuideBuy.tsx` — digital-only M-Pesa STK checkout (loading/error/success, polling, download link, WhatsApp fallback, dataLayer events).
+- `src/components/guide/GuideBuy.tsx` — digital-only M-Pesa STK checkout (loading/error states, polling, redirects to `/checkout/success` on confirmed payment, WhatsApp fallback, dataLayer events).
+- `src/app/checkout/success/page.tsx` — server-verified payment confirmation page (receipt summary, PDF download for softcopy, delivery steps for hardcopy, pending-polling and failed states; noindex).
 - `src/components/guide/FaqAccordion.tsx` + `faqs.ts` — accessible FAQ (button + aria-expanded/controls).
 - `src/components/guide/` is reusable on any future product page.
 - SEO: title, description, keywords, canonical `/guide`, Open Graph, Twitter, `Book` + `FAQPage` + `BreadcrumbList` JSON-LD. Sitemap includes `/guide`.
@@ -17,8 +18,9 @@ Checkout book ID: `kidney-health-education-guide` — KSh 1,499, digital PDF onl
 Flow reuses the existing, audited stack — no secrets in the browser:
 1. Browser `POST /api/mpesa/stk` with `{ bookId: "kidney-health-education-guide", format: "soft", phone }`.
 2. Server (`src/app/api/mpesa/stk/route.ts`) validates phone via `normalisePhone()`, loads price from `data/db.json`, calls `initiateStkPush()` (`src/lib/mpesa.ts`).
-3. Safaricom `POST /api/mpesa/callback` flips order `pending → paid` (Postgres first, JSON fallback).
-4. `GET /api/books/download?orderId=…&phone=…` verifies paid + phone match, then streams the PDF uploaded in Admin → Books.
+3. Safaricom `POST /api/mpesa/callback` flips order `pending → paid` (Postgres first, JSON fallback; "paid" always wins over a late/out-of-order result).
+4. The checkout polls `GET /api/mpesa/status?orderId=…`; if a callback is lost, that endpoint reconciles the pending order via Daraja's STK Push Query. On `paid`, the buyer is redirected to **`/checkout/success?orderId=…&phone=…`** — the confirmation page with receipt summary and download button (the page re-verifies the order server-side and requires the phone to match; `/checkout` is noindex/robots-disallowed).
+5. `GET /api/books/download?orderId=…&phone=…` verifies paid + phone match, then streams the PDF uploaded in Admin → Books.
 
 Required env (Vercel → Settings → Environment Variables):
 ```
