@@ -29,6 +29,7 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
   const [orderId, setOrderId] = useState("");
   const [payStatus, setPayStatus] = useState<"pending" | "paid" | "failed" | "unknown">("unknown");
   const [pollTimedOut, setPollTimedOut] = useState(false);
+  const [receipt, setReceipt] = useState("");
   const router = useRouter();
   const pollCancelledRef = useRef(false);
 
@@ -39,10 +40,6 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
     };
   }, []);
 
-  const downloadUrl =
-    orderId && payStatus === "paid"
-      ? `/api/books/download?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
-      : "";
   const successUrl = orderId
     ? `/checkout/success?orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
     : "";
@@ -54,19 +51,25 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
       try {
         const res = await fetch(`/api/mpesa/status?orderId=${encodeURIComponent(id)}`);
         const j = await res.json();
-        if (j.status === "paid" || j.status === "failed") {
-          setPayStatus(j.status);
-          track(j.status === "paid" ? "guide_purchase_completed" : "guide_purchase_failed", {
-            orderId: id,
-            value: PRICE,
-            currency: "KES",
-          });
-          if (j.status === "paid") {
-            // Payment confirmed — go straight to the confirmation page.
-            router.push(
-              `/checkout/success?orderId=${encodeURIComponent(id)}&phone=${encodeURIComponent(phoneValue)}`
-            );
-          }
+        if (j.receipt) setReceipt(String(j.receipt));
+        if (j.status === "paid") {
+          track("guide_purchase_completed", { orderId: id, value: PRICE, currency: "KES" });
+          // Go straight to the confirmation page. Deliberately no inline "paid"
+          // state here — the pending spinner stays until navigation lands, so
+          // buyers never see two success screens in a row.
+          router.push(
+            `/checkout/success?orderId=${encodeURIComponent(id)}&phone=${encodeURIComponent(phoneValue)}`
+          );
+          // Fallback only: if navigation somehow hasn't happened in 5s, surface
+          // the confirmation-page link (unmount cancels this via the ref guard).
+          window.setTimeout(() => {
+            if (!pollCancelledRef.current) setPollTimedOut(true);
+          }, 5000);
+          return;
+        }
+        if (j.status === "failed") {
+          setPayStatus("failed");
+          track("guide_purchase_failed", { orderId: id, value: PRICE, currency: "KES" });
           return;
         }
       } catch {
@@ -81,6 +84,7 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
     setState("sending");
     setMessage("");
     setPollTimedOut(false);
+    setReceipt("");
     track("guide_checkout_started", { value: PRICE, currency: "KES" });
     try {
       const res = await fetch("/api/mpesa/stk", {
@@ -152,19 +156,6 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
               — it keeps checking until your payment lands.
             </p>
           )}
-          {payStatus === "paid" && downloadUrl && (
-            <div className="mt-4 rounded-2xl border border-teal-200 bg-white p-4">
-              <p className="font-heading font-bold text-teal-700">Payment confirmed</p>
-              <a
-                href={downloadUrl}
-                onClick={() => track("guide_download_started", { orderId })}
-                className="mt-3 inline-flex items-center justify-center rounded-full bg-navy px-6 py-2.5 text-sm font-bold text-white hover:bg-navy-700"
-              >
-                Download PDF now
-              </a>
-              <p className="mt-2 text-xs text-navy/55">Link is tied to {phone} for this order.</p>
-            </div>
-          )}
           {payStatus === "failed" && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-red-700" role="alert">
               <AlertCircle className="h-4 w-4" aria-hidden /> Payment failed or was cancelled. Try again or
@@ -174,7 +165,7 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <a
               href={`https://wa.me/254729396174?text=${encodeURIComponent(
-                `Hello, I just paid for the Kidney Health Education Guide (KSh ${PRICE}). My M-Pesa number is ${phone}.`
+                `Hello, I just paid for the Kidney Health Education Guide (KSh ${PRICE}). My M-Pesa number is ${phone}.${receipt ? ` My M-Pesa transaction code is ${receipt}.` : ""}`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -188,6 +179,7 @@ export default function GuideBuy({ compact = false, ns = "guide" }: { compact?: 
                 setPayStatus("unknown");
                 setOrderId("");
                 setPollTimedOut(false);
+                setReceipt("");
               }}
               className="rounded-full border border-navy/15 px-6 py-2.5 text-sm font-bold text-navy hover:border-teal"
             >

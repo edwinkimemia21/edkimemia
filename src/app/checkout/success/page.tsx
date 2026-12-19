@@ -179,7 +179,10 @@ export default async function CheckoutSuccessPage({
   const backLabel = isGuide ? "Back to the Guide" : "Back to the book page";
   const amountLabel = `KSh ${verified.amount.toLocaleString()}`;
   const waPaid = `https://wa.me/254729396174?text=${encodeURIComponent(
-    `Hello Edwin Kimemia, I just paid for "${title}" (${formatLabel(verified.format)}, ${amountLabel}) on edkimemia.co.ke. My M-Pesa number is ${formatPhone(verified.phone)}.${verified.receipt ? ` Receipt: ${verified.receipt}.` : ""}`
+    `Hello Edwin Kimemia, I just paid for "${title}" (${formatLabel(verified.format)}, ${amountLabel}) on edkimemia.co.ke. My M-Pesa number is ${formatPhone(verified.phone)}.${verified.receipt ? ` My M-Pesa transaction code is ${verified.receipt}.` : ""}`
+  )}`;
+  const waOrder = `https://wa.me/254729396174?text=${encodeURIComponent(
+    `Hello Edwin Kimemia, I'd like to order "${title}" (${formatLabel(verified.format)}, ${amountLabel}) on edkimemia.co.ke. My M-Pesa number is ${formatPhone(verified.phone)}. Please confirm how to pay.`
   )}`;
   const downloadUrl = `/api/books/download?orderId=${encodeURIComponent(verified.id)}&phone=${encodeURIComponent(verified.phone)}`;
   const isPaid = verified.status === "paid";
@@ -191,7 +194,7 @@ export default async function CheckoutSuccessPage({
     ["Format", formatLabel(verified.format)],
     ["Amount paid", amountLabel],
     ["Paid from", formatPhone(verified.phone)],
-    ["M-Pesa receipt", verified.receipt || "On your M-Pesa SMS"],
+    ["M-Pesa transaction code", verified.receipt || "On your M-Pesa SMS"],
     ["Order ref", verified.id],
   ];
 
@@ -224,6 +227,11 @@ export default async function CheckoutSuccessPage({
                 . Save this screen or your M-Pesa SMS; you&apos;ll need the receipt code if you ever contact us
                 about this order.
               </p>
+              {!verified.receipt ? (
+                <div className="mx-auto max-w-md">
+                  <PendingPoller orderId={verified.id} waitForReceipt />
+                </div>
+              ) : null}
             </>
           ) : verified.status === "failed" ? (
             <>
@@ -324,7 +332,7 @@ export default async function CheckoutSuccessPage({
                 Try payment again <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <a
-                href={waPaid}
+                href={waOrder}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 font-heading text-sm font-bold text-white hover:brightness-110"

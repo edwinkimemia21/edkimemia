@@ -8,12 +8,20 @@ const POLL_INTERVAL_MS = 4000;
 const MAX_CHECKS = 75; // ~5 minutes of automatic polling, then manual checks
 
 /**
- * Shown on /checkout/success while the payment is still pending.
- * Polls the status endpoint; as soon as Daraja confirms an outcome the
- * server component re-renders (paid → success screen, failed → retry
- * screen) via router.refresh().
+ * Shown on /checkout/success while the payment is still pending — and,
+ * with waitForReceipt, on an already-paid order whose M-Pesa transaction
+ * code hasn't been recorded yet (e.g. payment confirmed via the STK
+ * query before the callback carrying the code arrives).
+ * Polls the status endpoint; when the awaited outcome lands the server
+ * component re-renders via router.refresh().
  */
-export default function PendingPoller({ orderId }: { orderId: string }) {
+export default function PendingPoller({
+  orderId,
+  waitForReceipt = false,
+}: {
+  orderId: string;
+  waitForReceipt?: boolean;
+}) {
   const router = useRouter();
   const [checking, setChecking] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
@@ -25,8 +33,11 @@ export default function PendingPoller({ orderId }: { orderId: string }) {
     setChecking(true);
     try {
       const res = await fetch(`/api/mpesa/status?orderId=${encodeURIComponent(orderId)}`, { cache: "no-store" });
-      const j = (await res.json().catch(() => ({}))) as { status?: string };
-      if (j.status === "paid" || j.status === "failed") {
+      const j = (await res.json().catch(() => ({}))) as { status?: string; receipt?: string | null };
+      const finished = waitForReceipt
+        ? j.status === "paid" && Boolean(j.receipt)
+        : j.status === "paid" || j.status === "failed";
+      if (finished) {
         finishedRef.current = true;
         router.refresh();
         return true;
@@ -37,7 +48,7 @@ export default function PendingPoller({ orderId }: { orderId: string }) {
       setChecking(false);
     }
     return false;
-  }, [orderId, router]);
+  }, [orderId, router, waitForReceipt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -78,13 +89,18 @@ export default function PendingPoller({ orderId }: { orderId: string }) {
       <p className="inline-flex items-center gap-2 text-sm font-bold text-teal-700" role="status">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
         {timedOut
-          ? "Still no confirmation from M-Pesa yet."
-          : "This page checks automatically — keep it open and don't pay again."}
+          ? waitForReceipt
+            ? "Your payment is confirmed — the transaction code hasn't arrived from Safaricom yet."
+            : "Still no confirmation from M-Pesa yet."
+          : waitForReceipt
+            ? "Fetching your M-Pesa transaction code…"
+            : "This page checks automatically — keep it open and don't pay again."}
       </p>
       {timedOut ? (
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-navy/65">
-          If you already received an M-Pesa SMS confirmation, tap below to check again — or message us on
-          WhatsApp with your receipt and we&apos;ll complete your order right away.
+          {waitForReceipt
+            ? "Your payment is already confirmed. The transaction code is in your M-Pesa SMS — tap below to check again, or share that code on WhatsApp."
+            : "If you already received an M-Pesa SMS confirmation, tap below to check again — or message us on WhatsApp with your receipt and we'll complete your order right away."}
         </p>
       ) : null}
       <div className="mt-4">
@@ -96,7 +112,15 @@ export default function PendingPoller({ orderId }: { orderId: string }) {
         >
           {" "}
           <RefreshCw className={`h-4 w-4 ${checking ? "animate-spin" : ""}`} aria-hidden />
-          {checking ? "Checking…" : timedOut ? "Check payment status again" : "I've entered my PIN — check now"}
+          {checking
+            ? "Checking…"
+            : timedOut
+              ? waitForReceipt
+                ? "Check for transaction code again"
+                : "Check payment status again"
+              : waitForReceipt
+                ? "Check for transaction code now"
+                : "I've entered my PIN — check now"}
         </button>
       </div>
     </div>
