@@ -9,6 +9,9 @@ const nextConfig = {
     return [
       { source: "/articles", destination: "/blog", permanent: true },
       { source: "/articles/:slug*", destination: "/blog/:slug*", permanent: true },
+      // Daraja callbacks must reach the handler directly — a trailing-slash
+      // variant would otherwise 308-redirect the POST away (307 preserves it).
+      { source: "/api/mpesa/callback/", destination: "/api/mpesa/callback", permanent: false },
     ];
   },
   async headers() {

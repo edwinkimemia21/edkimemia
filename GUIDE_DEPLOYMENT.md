@@ -31,7 +31,7 @@ MPESA_CONSUMER_SECRET=
 MPESA_PASSKEY=
 MPESA_SHORTCODE=7837109
 MPESA_TILL=1781595            # optional; when set uses CustomerBuyGoodsOnline
-MPESA_CALLBACK_URL=https://edkimemia.co.ke/api/mpesa/callback
+MPESA_CALLBACK_URL=https://www.edkimemia.co.ke/api/mpesa/callback
 ```
 Without these, checkout returns a clear 503 and points buyers to WhatsApp — never a silent failure.
 

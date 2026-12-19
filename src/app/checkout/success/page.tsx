@@ -179,7 +179,7 @@ export default async function CheckoutSuccessPage({
   const backLabel = isGuide ? "Back to the Guide" : "Back to the book page";
   const amountLabel = `KSh ${verified.amount.toLocaleString()}`;
   const waPaid = `https://wa.me/254729396174?text=${encodeURIComponent(
-    `Hello Edwin Kimemia, I just paid for "${title}" (${formatLabel(verified.format)}, ${amountLabel}) on edkimemia.co.ke. My M-Pesa number is ${formatPhone(verified.phone)}.${verified.receipt ? ` My M-Pesa transaction code is ${verified.receipt}.` : ""}`
+    `Hello Edwin Kimemia, I just paid for "${title}" (${formatLabel(verified.format)}, ${amountLabel}) on edkimemia.co.ke. My M-Pesa number is ${formatPhone(verified.phone)}.${verified.receipt ? ` My M-Pesa transaction code is ${verified.receipt}.` : " I will share my M-Pesa transaction code from my SMS confirmation."}`
   )}`;
   const waOrder = `https://wa.me/254729396174?text=${encodeURIComponent(
     `Hello Edwin Kimemia, I'd like to order "${title}" (${formatLabel(verified.format)}, ${amountLabel}) on edkimemia.co.ke. My M-Pesa number is ${formatPhone(verified.phone)}. Please confirm how to pay.`

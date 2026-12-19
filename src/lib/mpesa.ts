@@ -3,7 +3,7 @@
  * Required env: MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY,
  * MPESA_SHORTCODE (Store / head-office number, e.g. 7837109),
  * MPESA_ENV=sandbox|production,
- * MPESA_CALLBACK_URL (public HTTPS URL, e.g. https://edkimemia.co.ke/api/mpesa/callback).
+ * MPESA_CALLBACK_URL (public HTTPS URL, e.g. https://www.edkimemia.co.ke/api/mpesa/callback).
  * Optional: MPESA_TILL (e.g. 1781595). When set, STK uses
  * TransactionType=CustomerBuyGoodsOnline with PartyB=till.
  * Without it, uses CustomerPayBillOnline with PartyB=shortcode.
